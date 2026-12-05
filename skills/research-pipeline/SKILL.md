@@ -115,14 +115,31 @@ multi-stage work and repeated unchanged logs. When yielding for a dependency, gi
 identity, last verified progress, remaining work, and how work will resume. Never claim
 automatic resumption without an installed, checked mechanism.
 
-When the user designates a Feishu document and project location, use the host's
-`lark-doc` skill to mirror material changes in the research direction, decisive
-result, or next step from the live project state. Read the target and update only
-the project's designated progress line in place, inserting it there once if
-absent. Write at most one short sentence per update; do not append history, logs,
-or routine activity, and leave all other content untouched. Skip unchanged updates.
-Without a clear target or write access, keep research moving and report the issue
-once; do not create a document or broaden access.
+When the user designates a Feishu document and project location, mirror material
+changes in research direction, decisive result, or next step from the live project
+state. Feishu is a concise display, not a competing scientific state.
+
+Use the host's `lark-doc` skill when available. Its absence from the host skill list
+or MCP tools does not establish that document operations are unavailable: resolve
+`lark-cli` on the PI host with `command -v lark-cli`. The installed CLI exposes its
+own current skill through `lark-cli skills read lark-doc`. Read the needed reference
+through the same entry point, for example
+`lark-cli skills read lark-doc/references/lark-doc-fetch.md` before fetching or
+`lark-cli skills read lark-doc/references/lark-doc-update.md` before editing. Follow
+its format guidance and current `lark-cli docs +fetch --help` and
+`lark-cli docs +update --help`;
+the bootstrap plugin alone is not proof of document authorization. This entry works
+from either a Claude Code or Trae CLI PI without installing a second research workflow.
+
+Read the target's current designated line/block and update only that location in
+place, inserting one line there once if absent. Write at most one short sentence per
+update; do not append history, logs, or routine activity, and leave all other content
+untouched. Prefer a targeted block/text edit, never whole-document overwrite for a
+progress update. Skip unchanged content and refetch the affected location to verify a
+write; reconcile a conflict from fresh content rather than overwriting another edit.
+Without a clear target, CLI access, or document write access, keep research moving
+and report the issue once; do not create a document, broaden permissions, or install
+unrelated integrations merely to publish progress.
 
 Persist explicit durable user protocols in the existing project contract or referenced
 infrastructure source, with scope and provenance; replace superseded instructions.
