@@ -11,7 +11,7 @@
       "name": "firm",
       "displayName": "FIRM — Research Judgment",
       "source": "./",
-      "description": "One model-neutral research PI and five focused skills for research, experiments, verification, and submission-ready papers.",
+      "description": "One model-neutral research PI and four focused skills for research, experiments, verification, and submission-ready papers.",
       "author": {
         "name": "Zeyan Li",
         "url": "https://github.com/Zarien-Li"

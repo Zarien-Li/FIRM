@@ -8,11 +8,13 @@ required=(
   README.zh-CN.md
   CLAUDE-RESEARCH.md
   TRAE-RESEARCH.md
-  skills/research-pipeline/references/delegated-task.md
-  skills/research-pipeline/references/research-tree.md
   skills/research-pipeline/scripts/research_state.py
   skills/research-pipeline/assets/PROJECT_STATE.template.json
+  skills/research-pipeline/assets/PROJECT_STATE.schema.json
+  skills/research-pipeline/assets/COMPARISON_CONTRACT.schema.json
+  skills/research-pipeline/assets/EVIDENCE_REGISTRY.schema.json
   skills/research-foundation/assets/COMPARISON_CONTRACT.template.json
+  skills/research-foundation/assets/project-generation.schema.json
   CONTRIBUTING.md
   SECURITY.md
   CHANGELOG.md
@@ -39,9 +41,10 @@ required=(
   scripts/validate_project_state.mjs
   scripts/lib/project-contract.mjs
   scripts/test_project_generator.mjs
-  skills/experiment-operations/references/run-experiment/campaigns.md
   skills/experiment-operations/scripts/campaign_manifest.py
   skills/experiment-operations/tests/test_campaign_manifest.py
+  skills/research-pipeline/scripts/evidence_lineage.py
+  skills/research-pipeline/tests/test_evidence_lineage.py
   templates/CLAUDE_FIRM_BLOCK.md
   demo/fixture/CLAUDE.md
   demo/fixture/RESULT.md
@@ -67,7 +70,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 "${ROOT_DIR}/scripts/check-research-contract.p
 PYTHONDONTWRITEBYTECODE=1 python3 \
   "${ROOT_DIR}/skills/research-pipeline/tests/test_research_state.py" -v
 PYTHONDONTWRITEBYTECODE=1 python3 \
-  "${ROOT_DIR}/skills/research-review/tests/test_evidence_lineage.py" -v
+  "${ROOT_DIR}/skills/research-pipeline/tests/test_evidence_lineage.py" -v
 PYTHONDONTWRITEBYTECODE=1 python3 \
   "${ROOT_DIR}/skills/experiment-operations/tests/test_campaign_manifest.py" -v
 bash "${ROOT_DIR}/scripts/test-onboarding.sh"

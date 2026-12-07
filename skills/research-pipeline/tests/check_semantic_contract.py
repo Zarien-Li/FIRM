@@ -22,10 +22,11 @@ else:
 
 PI = SKILLS / "research-pipeline"
 PI_ENTRY = PI / "SKILL.md"
-PI_REFERENCES = {
-    "collaboration.md",
-    "delegated-task.md",
-    "research-tree.md",
+PI_ASSETS = {
+    "PROJECT_STATE.template.json",
+    "PROJECT_STATE.schema.json",
+    "COMPARISON_CONTRACT.schema.json",
+    "EVIDENCE_REGISTRY.schema.json",
 }
 LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 
@@ -88,19 +89,21 @@ def main() -> int:
         if len(PI_ENTRY.read_text(encoding="utf-8").splitlines()) > 300:
             failures.append("research-pipeline entrypoint exceeds 300 lines")
 
-    actual_pi_references = {
-        path.name for path in (PI / "references").glob("*.md") if path.is_file()
+    actual_pi_assets = {
+        path.name for path in (PI / "assets").glob("*") if path.is_file()
     }
-    if actual_pi_references != PI_REFERENCES:
+    if not PI_ASSETS.issubset(actual_pi_assets):
         failures.append(
-            "research-pipeline focused references mismatch: "
-            f"missing={sorted(PI_REFERENCES - actual_pi_references)}, "
-            f"extra={sorted(actual_pi_references - PI_REFERENCES)}"
+            "research-pipeline assets missing: "
+            f"{sorted(PI_ASSETS - actual_pi_assets)}"
         )
 
-    for path in [PI_ENTRY, *(PI / "references").glob("*.md")]:
-        if path.is_file():
-            failures.extend(relative_link_errors(path))
+    for skill in SKILLS.iterdir():
+        if (skill / "references").exists():
+            failures.append(f"{skill.name}: separate references directory present")
+
+    for path in SKILLS.glob("*/SKILL.md"):
+        failures.extend(relative_link_errors(path))
 
     manifest = manifest_entries(SKILL_MANIFEST)
     actual = {
@@ -131,7 +134,7 @@ def main() -> int:
 
     print(
         "Research packaging contract passed "
-        f"({len(manifest)} skills; one model-neutral PI plus five on-demand tools)."
+        f"({len(manifest)} skills; one model-neutral PI plus four on-demand tools)."
     )
     return 0
 

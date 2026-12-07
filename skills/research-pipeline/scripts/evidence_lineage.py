@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from collections import defaultdict, deque
 from pathlib import Path
 
 
@@ -39,21 +38,53 @@ def validate_registry(data: dict) -> list[str]:
     return errors
 
 
-def descendants(data: dict, roots: set[str]) -> set[str]:
-    reverse: dict[str, set[str]] = defaultdict(set)
-    for evidence_id, item in data["evidence"].items():
-        for dependency in item.get("depends_on", []):
-            reverse[dependency].add(evidence_id)
+INVALID_SUPPORT_STATUSES = {"invalidated", "superseded"}
 
+
+def is_invalid_support(data: dict, evidence_id: str, impacted: set[str]) -> bool:
+    item = data["evidence"][evidence_id]
+    return evidence_id in impacted or item.get("status") in INVALID_SUPPORT_STATUSES
+
+
+def descendants(data: dict, roots: set[str]) -> set[str]:
+    """Return evidence whose every support path is invalidated.
+
+    ``depends_on`` lists independent support paths. A node stays valid when at
+    least one dependency remains valid; it is impacted only when all of its
+    supports are invalidated or themselves impacted. This preserves the
+    independent-path case instead of invalidating every transitive descendant.
+    """
+    evidence = data["evidence"]
     impacted = set(roots)
-    queue = deque(roots)
-    while queue:
-        current = queue.popleft()
-        for child in reverse.get(current, set()):
-            if child not in impacted:
-                impacted.add(child)
-                queue.append(child)
+    changed = True
+    while changed:
+        changed = False
+        for evidence_id, item in evidence.items():
+            if evidence_id in impacted:
+                continue
+            dependencies = item.get("depends_on", [])
+            if not dependencies:
+                continue
+            if all(is_invalid_support(data, dep, impacted) for dep in dependencies):
+                impacted.add(evidence_id)
+                changed = True
     return impacted
+
+
+def weakened(data: dict, impacted: set[str]) -> dict[str, list[str]]:
+    """Return valid evidence that lost some, but not all, of its support."""
+    result: dict[str, list[str]] = {}
+    for evidence_id, item in data["evidence"].items():
+        if evidence_id in impacted:
+            continue
+        dependencies = item.get("depends_on", [])
+        if not dependencies:
+            continue
+        valid = [dep for dep in dependencies if not is_invalid_support(data, dep, impacted)]
+        invalid = [dep for dep in dependencies if is_invalid_support(data, dep, impacted)]
+        if valid and invalid:
+            result[evidence_id] = valid
+    return result
 
 
 def scan_assets(
@@ -114,11 +145,16 @@ def main() -> int:
         return 2
 
     impacted = descendants(data, set(args.invalidate)) if args.invalidate else set()
-    if args.write and impacted:
+    weakened_evidence = weakened(data, impacted)
+    if args.write and (impacted or weakened_evidence):
         for evidence_id in impacted:
             item = data["evidence"][evidence_id]
             item["status"] = "invalidated"
             item["reason"] = args.reason
+        for evidence_id, remaining in weakened_evidence.items():
+            item = data["evidence"][evidence_id]
+            note = "support weakened; independent path remains via " + ", ".join(remaining)
+            item["reason"] = f"{item['reason']}; {note}" if item.get("reason") else note
         args.registry.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
     # Dry-run scans must use the computed invalidation closure. Otherwise the tool
@@ -136,8 +172,19 @@ def main() -> int:
                 for claim in data["evidence"][evidence_id].get("supports", [])
             }
         ),
+        "weakened_evidence": {
+            evidence_id: sorted(remaining)
+            for evidence_id, remaining in sorted(weakened_evidence.items())
+        },
+        "weakened_claims": sorted(
+            {
+                claim
+                for evidence_id in weakened_evidence
+                for claim in data["evidence"][evidence_id].get("supports", [])
+            }
+        ),
         "stale_references": findings,
-        "written": bool(args.write and impacted),
+        "written": bool(args.write and (impacted or weakened_evidence)),
     }
     print(json.dumps(result, indent=2))
     return 1 if findings else 0

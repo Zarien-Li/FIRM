@@ -87,6 +87,18 @@ try {
   const expected = ["PROGRAM_ORIGIN.md", "SEED.md", "PROJECT_IDENTITY.json", "PROJECT_STATE.json", "PROJECT_STATE.md", "COMPARISON_CONTRACT.json", "CLAUDE.md", "prompt.txt"];
   assert.deepEqual(fs.readdirSync(projectRoot).sort(), expected.sort());
 
+  const withUnknowns = structuredClone(manifest);
+  withUnknowns.unknownFields = [{
+    field: "projects[0].publishedMethodBaselines.strongIncumbent.protocol",
+    missing: "checkpoint selection rule",
+    nextSource: "official repository README",
+  }];
+  run(withUnknowns, "unknown-fields");
+
+  const badUnknowns = structuredClone(manifest);
+  badUnknowns.unknownFields = [{ field: "x", missing: "y" }];
+  run(badUnknowns, "bad-unknown-fields", 1);
+
   const seed = fs.readFileSync(path.join(projectRoot, "SEED.md"), "utf8");
   const prompt = fs.readFileSync(path.join(projectRoot, "prompt.txt"), "utf8");
   const claude = fs.readFileSync(path.join(projectRoot, "CLAUDE.md"), "utf8");

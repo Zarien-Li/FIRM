@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://firm.local/schemas/project-state.schema.json",
+  "title": "PROJECT_STATE",
+  "type": "object",
+  "required": ["schema_version", "program", "focus", "comparison_contract", "nodes", "claims", "last_change", "execution_refs", "manuscript_dependencies"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "program": {
+      "type": "object",
+      "required": ["objective", "authority"],
+      "properties": {
+        "objective": {"type": ["string", "null"]},
+        "authority": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    },
+    "focus": {
+      "type": "object",
+      "required": ["node_id", "reason", "return_question"],
+      "properties": {
+        "node_id": {"type": "string", "minLength": 1},
+        "reason": {"type": ["string", "null"]},
+        "return_question": {"type": ["string", "null"]}
+      },
+      "additionalProperties": true
+    },
+    "comparison_contract": {"type": "string", "minLength": 1},
+    "nodes": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"$ref": "#/$defs/node"}
+    },
+    "claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+    "last_change": {
+      "type": "object",
+      "required": ["evidence", "interpretation_change", "goal_movement", "claim_movement", "next_action"],
+      "properties": {
+        "evidence": {"type": "array", "items": {"type": "string"}},
+        "interpretation_change": {"type": ["string", "null"]},
+        "goal_movement": {"type": ["string", "null"]},
+        "claim_movement": {"type": ["string", "null"]},
+        "next_action": {"type": ["string", "null"]}
+      },
+      "additionalProperties": true
+    },
+    "execution_refs": {"type": "array", "items": {"type": "string"}},
+    "manuscript_dependencies": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": ["parent", "kind", "statement", "rationale", "comparison_ids", "evidence", "interpretation", "unresolved", "next_action", "depends_on"],
+      "properties": {
+        "parent": {"type": ["string", "null"]},
+        "kind": {"type": "string", "minLength": 1},
+        "statement": {"type": ["string", "null"]},
+        "rationale": {"type": ["string", "null"]},
+        "comparison_ids": {"type": "array", "items": {"type": "string"}},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+        "interpretation": {"type": ["string", "null"]},
+        "unresolved": {"type": "array", "items": {"type": "string"}},
+        "next_action": {"type": ["string", "null"]},
+        "depends_on": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["artifact", "observation", "bearing"],
+      "properties": {
+        "artifact": {"type": "string", "minLength": 1},
+        "observation": {"type": "string", "minLength": 1},
+        "bearing": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": true
+    },
+    "claim": {
+      "type": "object",
+      "required": ["id", "statement", "missing_comparisons"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "statement": {"type": ["string", "null"]},
+        "missing_comparisons": {"type": "array", "items": {"type": "string"}},
+        "evidence": {"type": "array", "items": {"type": "string"}},
+        "qualification": {"type": ["string", "null"]}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

@@ -80,7 +80,7 @@ while IFS= read -r name; do
   installed=$((installed + 1))
 done < "${SOURCE_MANIFEST}"
 
-# Releases before the six-skill consolidation installed a top-level reference folder.
+# Releases before the skill consolidation installed a top-level reference folder.
 # Retire only a copy carrying this package's ownership marker; preserve it in backup.
 if [[ -f "${TARGET_DIR}/.research-shared-references-managed" ]]; then
   backup_path "${TARGET_DIR}/shared-references" "retired-shared-references"

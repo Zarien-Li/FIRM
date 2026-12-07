@@ -9,15 +9,15 @@ documentation, not a workflow and not ordinary project context.
 | Direction selection, literature identity, accepted task, nearest rival, substrate, and evaluator contact | `research-foundation` |
 | Observation bundles, competing explanations, primitive formation, construction arcs, repair, and experiment design | `method-development` |
 | Prospective registration, local/SSH/scheduler/GPU execution, retry, resume, monitoring, and completed-run delivery | `experiment-operations` |
-| Experiment and citation validity plus program/value/identity boundary synthesis | `research-review` |
+| Experiment and citation validity plus program/value/identity boundary synthesis | `research-pipeline` |
 | Bounded collaboration, provider entry points, and optional creative co-invention | `research-pipeline/references/collaboration.md` |
-| Optional independent verification | `research-review` |
+| Optional independent verification | `research-pipeline` (fresh-context subagent) |
 | Human-reader authorship, post-writing evidence verification, figures, revision, submission preparation, rebuttal, and resubmission | `paper-writing` |
 | Authority, evidence invalidation, contribution firewall, paper entry | `research-pipeline/references/shared/research-control-protocol.md` |
-| Claim-bearing evidence lineage | `research-pipeline/references/shared/evidence-lineage.md` |
+| Claim-bearing evidence lineage | `research-pipeline/scripts/evidence_lineage.py` |
 | Evaluation and experiment validity | `research-foundation/references/experiment-integrity.md` |
 | Context isolation and re-anchoring | `research-pipeline/references/collaboration.md` |
-| External artifact honesty | `research-review` |
+| External artifact honesty | `research-pipeline` |
 
 ## Runtime Invariants
 

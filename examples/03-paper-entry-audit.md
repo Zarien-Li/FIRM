@@ -27,7 +27,7 @@ is preserved, but it no longer sets scientific direction.
 ## Starting Prompt
 
 ```text
-Run `/firm:research-review mode: experiment-audit` and `/firm:research-review mode: state-audit` on the raw artifacts before further
+Run `/firm:research-pipeline` for a bounded experiment audit and state audit on the raw artifacts before further
 paper polishing. Verify provenance, splits, evaluator semantics, convergence,
 information and compute parity, and the strongest matched baseline. Apply
 PRIZE/FIDELITY/ENTRY. If ENTRY fails, preserve the draft but return ownership

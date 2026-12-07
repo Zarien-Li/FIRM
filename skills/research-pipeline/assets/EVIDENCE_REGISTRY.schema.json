@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://firm.local/schemas/evidence-registry.schema.json",
+  "title": "EVIDENCE_REGISTRY",
+  "type": "object",
+  "required": ["schema_version", "evidence"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "evidence": {
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/entry"}
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": ["status", "depends_on", "artifacts", "supports", "reason", "superseded_by"],
+      "properties": {
+        "status": {"enum": ["provisional", "valid", "invalidated", "superseded"]},
+        "depends_on": {"type": "array", "items": {"type": "string"}},
+        "artifacts": {"type": "array", "items": {"type": "string"}},
+        "supports": {"type": "array", "items": {"type": "string"}},
+        "reason": {"type": ["string", "null"]},
+        "superseded_by": {"type": ["string", "null"]}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

@@ -21,8 +21,8 @@ while IFS= read -r name; do
   fi
 done < "${MANIFEST}"
 
-if [[ "${count}" -ne 6 ]]; then
-  echo "Manifest validation failed: expected 6 skills, found ${count}." >&2
+if [[ "${count}" -ne 5 ]]; then
+  echo "Manifest validation failed: expected 5 skills, found ${count}." >&2
   failures=$((failures + 1))
 fi
 

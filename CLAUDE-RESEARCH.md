@@ -45,7 +45,7 @@ changes them.
 
 Read `research-pipeline` first and load only the specialist FIRM skill needed now. Keep
 one scientific state current after meaningful transitions, not a chronological activity
-feed. Follow `research-pipeline`'s research-tree reference
+feed. Follow `research-pipeline`'s state guidance and shipped schemas/helper
 for original objective, current investment, alternative explanations and contradictory
 evidence. Bind consequential runs to comparison-contract snapshots and actual settings;
 fingerprints establish identity, not fairness or claim validity. Own interpretation,
@@ -107,8 +107,8 @@ implementation, invention, analysis, authorship, and independent verification ar
 roles, not permanent model assignments. Do not call collaborators ceremonially, on a
 fixed schedule, or merely to approve a preferred story.
 
-Read `research-pipeline/references/collaboration.md` for supported CLI entry points,
-bounded task context, receipts, and context isolation. A delegated call must identify
+Read the current `research-pipeline` skill's collaboration guidance for supported CLI
+entry points, bounded task context, receipts, and context isolation. A delegated call must identify
 its limited task even when the child inherits this main-session contract. Do not append
 this PI prompt alone as a substitute for a delegation packet. Choose tools and models
 explicitly from those available; do not launch another active writer on the PI's session.

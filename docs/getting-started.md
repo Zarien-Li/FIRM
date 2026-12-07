@@ -25,7 +25,7 @@ Search for commands beginning with `/firm:`.
 ## Choose A Main PI
 
 Claude Code and GPT in Trae can each lead the entire project through submission
-readiness using the same six skills and one shared PI contract. For a direct install:
+readiness using the same five skills and one shared PI contract. For a direct install:
 
 ```bash
 FIRM_HOST=claude ./install.sh
@@ -37,8 +37,7 @@ Start Claude with `claude --append-system-prompt-file ~/.claude/CLAUDE-RESEARCH.
 For Trae, set `model_instructions_file` to `~/.trae/CLAUDE-RESEARCH.md` and select the
 desired GPT model. `TRAE-RESEARCH.md` is a compatibility symlink, not another workflow.
 Keep one main PI per project; choose collaborators by the current task. Bounded child
-calls use the role context and entry points in
-[collaboration.md](../skills/research-pipeline/references/collaboration.md).
+calls use the delegation rules in the `research-pipeline` skill.
 
 ## First useful calls
 
@@ -54,10 +53,10 @@ For a completed result:
 /firm:method-development "Interpret path/to/result.json before choosing the next construction"
 ```
 
-For an independent critique:
+For a bounded independent check:
 
 ```text
-/firm:research-review "Review the current interpretation and method decision from raw evidence"
+/firm:research-pipeline "Review the current interpretation and method decision from raw evidence"
 ```
 
 The skills inspect the current project and arguments you provide. Give durable
@@ -65,10 +64,10 @@ paths to raw results, configs, logs, code, and drafts whenever possible.
 
 ## Generate a portfolio from a sparse brief
 
-For several new projects, ask Codex to read
-`skills/research-foundation/references/project-generation.md` and create a JSON manifest
-from only the target venue, broad direction, maximum project count, compute envelope,
-additional exclusions, and existing portfolio path. Codex performs current primary-
+For several new projects, ask Codex to use the `research-foundation` skill's
+project-generation mode and create a JSON manifest from only the target venue, broad
+direction, maximum project count, compute envelope, additional exclusions, and existing
+portfolio path. Codex performs current primary-
 source research and selects mesoscopic arenas; it does not preselect the failure or
 method.
 
@@ -92,7 +91,6 @@ tool-permission and project-authority checks:
 
 ```text
 /firm:experiment-operations
-/firm:research-review
 /firm:paper-writing
 ```
 
@@ -113,7 +111,7 @@ This creates:
 ```text
 project/
 ├── CLAUDE.md                 # existing content preserved; one marked FIRM block appended
-├── .claude/skills/           # the 6 project-local skills
+├── .claude/skills/           # the 5 project-local skills
 └── .firm/
     ├── RESEARCH_PROGRAM.md
     ├── FIRST_MESSAGE_NEW.md

@@ -58,7 +58,7 @@ to its canonical skill owner; runtime skills should not restate this registry.
 |---|---|---|
 | P23 | One competent, materially bad paired development seed diagnoses the current realization; extra seeds estimate uncertainty and must not search for a favorable run. | `method-development` |
 | P24 | Registration freezes one consequential run's configuration, forecast, and verdict, not the living thesis or future design. | `experiment-operations` |
-| P25 | Invalid evidence is removed from active claims and invalidation propagates transitively through dependent analyses, artifacts, state, and drafts. | `evidence-lineage.md` |
+| P25 | Invalid evidence is removed from active claims and invalidation propagates transitively through dependent analyses, artifacts, state, and drafts. | `research-pipeline/scripts/evidence_lineage.py` |
 | P26 | Infrastructure failure, interruption, non-engagement, and undertraining are not scientific negatives. | `research-foundation/experiment-integrity.md` |
 | P59 | A retention or zero-regression property guaranteed by selective routing or construction is a design contract, not empirical advantage; evaluate the affected and full populations with end-to-end cost. | `research-pipeline` |
 
@@ -67,14 +67,14 @@ to its canonical skill owner; runtime skills should not restate this registry.
 | ID | Durable principle | Canonical owner |
 |---|---|---|
 | P27 | One commissioned main PI owns invention, implementation, synthesis, candidate judgment, and submission readiness, whether Claude or GPT. Collaborator roles follow explicit tasks, not model names; artifacts, not prose, carry evidence across them. | `research-pipeline` |
-| P28 | Sparse-review limits apply to independent reviewing tasks, not to a Claude or GPT PI's ongoing reasoning; let real realizations precede external criticism when feasible. | `research-review` |
-| P29 | Codex output is advice, not calibrated acceptance probability, evidence, a stop judgment, or a user constraint; it cannot veto exploratory principles, choose PARK, close broad programs, or change contribution identity. | `research-review` |
+| P28 | Sparse-review limits apply to independent reviewing tasks, not to a Claude or GPT PI's ongoing reasoning; let real realizations precede external criticism when feasible. | `research-pipeline` |
+| P29 | Codex output is advice, not calibrated acceptance probability, evidence, a stop judgment, or a user constraint; it cannot veto exploratory principles, choose PARK, close broad programs, or change contribution identity. | `research-pipeline` |
 | P30 | A failed method lineage cannot automatically become an analysis, measurement, mechanism, theory, or systems paper. | `research-control-protocol.md` |
 | P31 | A changed contribution type requires an independently valuable object, independently selected confirmation, scientific consequence, strongest-account comparison, and fresh paper identity; user approval is required only across an explicit locked boundary. | `research-control-protocol.md` |
 | P32 | Research-candidate worth is a claim-dependent PI argument grounded in end-to-end artifacts, information validity, comparative meaning, attribution or independent confirmation, utility/cost, contrary evidence, and actual comparison completeness; it is never an enum, threshold, validator result, curve, draft, acronym, or self-label. | `research-pipeline` |
 | P33 | Submission readiness requires a lead-PI evidence-bearing paper entry. Earlier author-argument and provisional problem-story writing may expose scientific gaps but cannot create maturity; optional near-final verification also cannot create it. | `paper-writing` |
 | P60 | Experiment, script, audit, draft, PDF, and release-package counts do not advance scientific maturity; evaluator or population invalidation resets every dependent paper-entry claim. | `paper-writing` and `research-pipeline` |
-| P61 | When an artifact-grounded candidate materially changes paper identity, one bounded independent check may verify program fidelity, exact-scope prize, and nearest ownership; it cannot create the identity or a defensive experiment list. | `research-review` |
+| P61 | When an artifact-grounded candidate materially changes paper identity, one bounded independent check may verify program fidelity, exact-scope prize, and nearest ownership; it cannot create the identity or a defensive experiment list. | `research-pipeline` |
 
 ## Writing And Context
 
@@ -83,14 +83,14 @@ to its canonical skill owner; runtime skills should not restate this registry.
 | P34 | High-stakes writing assigns verified excellent full papers distinct rhetorical roles and lets one isolated author subagent read the complete role-relevant exemplars with the author argument and evidence to draft directly; it does not average them into a template. | `paper-writing` |
 | P35 | Writing begins from a one-page human-facing author argument; provisional problem-story writing can guide research after an artifact-grounded candidate or independently important finding exists, while claims-evidence mapping verifies completed prose and never generates its narrative. | `paper-writing` |
 | P36 | Keep operational noise outside the main context; ordinary interruption re-anchors, while central invalidation, primitive or paper-identity change, explicit leadership handover, submission maturation, or unreliable compaction can justify a fresh scientific episode. A child return is not a leadership transfer. | `collaboration.md` |
-| P37 | Each integrity question has one audit owner; reuse fresh evidence-bound audits and do not create parallel headline, claim, citation, experiment, or state gates. | `paper-writing` and `research-review` |
+| P37 | Each integrity question has one audit owner; reuse fresh evidence-bound audits and do not create parallel headline, claim, citation, experiment, or state gates. | `paper-writing` and `research-pipeline` |
 
 ## Scientific Upside And Expansion
 
 | ID | Durable principle | Canonical owner |
 |---|---|---|
 | P38 | Prefer consequential default assumptions and simple reusable replacement principles; discovery slices are entry points, not intellectual endpoints. | `research-pipeline` |
-| P39 | After an artifact-grounded positive realization, especially one still behind a decisive rival on the intended value surface, Gemini may propose one evidence-conditioned improvement; the PI selects, implements, and runs a matched experiment before any maturity update. | `research-pipeline` and `research-review` |
+| P39 | After an artifact-grounded positive realization, especially one still behind a decisive rival on the intended value surface, Gemini may propose one evidence-conditioned improvement; the PI selects, implements, and runs a matched experiment before any maturity update. | `research-pipeline` |
 | P40 | Allocate probe and paper budgets by evidence maturity and upside; do not distribute claim-scale compute evenly or use it to defend low-leverage private cells. | `method-development` |
 | P41 | One governing contribution identity may earn a connected stack of phenomenon, primitive, realization, general finding, and reusable machinery; never force a quota. | `paper-writing` |
 
@@ -102,7 +102,7 @@ to its canonical skill owner; runtime skills should not restate this registry.
 | P43 | When a natural premise is contradicted or survives only through narrower internal definitions, re-ground in the original program before starting another lineage. | `research-pipeline` |
 | P44 | A construction episode pursues one consequential design question and is read as a bundle; its early versions need not individually yield paper assets, but the arc must retain a plausible path to accepted-task or natural-system value. | `method-development` |
 | P45 | When a competent construction arc repeatedly answers the same design question without natural or accepted-task movement, re-ground before extending it; another arc needs new evidence for a genuinely different load-bearing prediction, not a renamed variant. | `method-development` and `research-pipeline` |
-| P46 | Negative evidence defaults to observation and consolidation; Codex does not automatically interpret a hidden variable or invent the next construction. | `research-review` |
+| P46 | Negative evidence defaults to observation and consolidation; Codex does not automatically interpret a hidden variable or invent the next construction. | `research-pipeline` |
 
 ## Research Rhythm And Activation
 

@@ -48,7 +48,7 @@ Show the next commands rather than another generic loop:
 ```text
 /firm:method-development "Develop the primitive from this evidence"
 /firm:method-development "Plan the decisive construction experiment"
-/firm:research-review
+/firm:research-pipeline
 ```
 
 Explain that each skill has a narrow job and that side-effectful workflows require

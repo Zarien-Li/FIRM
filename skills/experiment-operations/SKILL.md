@@ -1,46 +1,137 @@
 ---
 name: experiment-operations
-description: Register, launch, resume, monitor, reconcile, and hand off local or remote research experiments with durable commands, manifests, logs, artifacts, completion evidence, and resource discipline. Use after the scientific question and comparison have been selected.
+description: 注册、启动、恢复、监控、对账和交接本地或远程研究实验，维护 run/attempt 身份、campaign 格子状态、完成证据和资源纪律。用在科学问题和比较已经选定之后；不用于决定研究方向、重新定义比较，也不代替 PI 解释结果。
 ---
 
-# Experiment Operations
+# 实验执行
 
-Own execution truth, not scientific direction. Every registration, launch, retry,
-monitoring event, and handoff for a run shares one identity and artifact chain.
-Own the assigned comparison end to end: training, generation, scoring, and usable
-comparison artifacts. A completed checkpoint or prediction dump is an intermediate
-deliverable when the scientific question still depends on unfinished evaluation.
+这个 skill 拥有执行事实，不拥有科学方向。一次 run 从注册、启动、重试、监控到交接，共用同一条身份和 artifact 链；分配给你的比较要端到端做完，训练、生成、打分和可用的比较 artifact 都算在内。一个完成的 checkpoint 或预测转储，如果科学问题还依赖没做完的评估，它只是中间交付物。
 
-For a commissioned comparison matrix, deliver a reproducible campaign entrypoint,
-coverage of its distinct real execution paths, measured resource forecast, and durable
-concurrent execution through scoring. Use the selected scientific matrix, not a new
-method or a smaller dataset invented by the launcher. The detailed campaign mechanics
-belong to `run-experiment/campaigns.md`.
+委托的比较矩阵，要交付一个可复现的 campaign 入口、覆盖不同的真实执行路径、实测的资源预测，以及跑到打分阶段的耐久并发执行。用选定的科学矩阵，不要用启动器自己发明的新方法或更小的数据集。长期工作要有一条真实的路，从 job 完成或失败走到 PI 收到并对账；建立这条路时就要读监控规则，不要等用户报告没动静。启动了一个 monitor 不等于建立了交付，解析出来的输出也要先过科学有效性，PI 才能依赖。
 
-For long work, own a real path from job completion or failure to PI receipt and
-reconciliation. Read `monitor-experiment.md` when establishing that path, not only
-after the user reports silence. A monitor being launched does not establish delivery,
-and parsed outputs still require scientific validity before the PI relies on them.
+## 一次执行的身份
 
-## Route The Work
+同一个科学 run 下，执行可以重来；科学含义变了，run 就必须换。把三件事分开：
 
-- For prospective registration of a consequential or expensive run, read
-  [research-contract.md](references/research-contract.md).
-- For the canonical preflight, run record, launch, recovery, and handoff lifecycle, read
-  [run-experiment.md](references/run-experiment.md). Load environment-specific detail
-  only when needed from
-  [operations.md](references/run-experiment/operations.md).
-- For a multi-run campaign, read
-  [campaigns.md](references/run-experiment/campaigns.md) and use
-  `scripts/campaign_manifest.py` when its mechanical manifest is appropriate.
-- For factual process/log/artifact reconciliation, especially after interruption, read
-  [monitor-experiment.md](references/monitor-experiment.md).
+| 实际变化 | 动作 |
+| --- | --- |
+| 科学语义不变，只换资源、放置或基础设施 | 同一 run，新 attempt |
+| 科学语义不变，修的是已验证的实现缺陷 | 同一 run，新 attempt，链接原 attempt |
+| 数据、处理、指标、分母、候选、停止或成功定义变了 | 新 run ID，链接旧 run |
+| checkpoint 与当前执行完全兼容 | 可以恢复 |
+| checkpoint 不兼容，但科学问题没变 | 不恢复，开新 attempt，不必自动开新 run |
 
-Mechanical records establish what ran and what artifacts completed. The PI interprets
-what those artifacts mean.
-Bind consequential runs to the research-tree node and immutable comparison-contract
-snapshot, with actual effective configuration and deviations, following
-[research-tree.md](../research-pipeline/references/research-tree.md). Completion does
-not close the scientific question: deliver the actual comparison and unread evidence
-to the PI, who reconciles the branch, claim movement and next action before relying
-on it. A successful monitor or validator never awards scientific progress.
+“恢复同一执行”“在同一科学 run 下重新尝试”“创建一个新的科学 run”是三件事。恢复要求 checkpoint 的 run 身份、模型、优化器、scaler、step、数据顺序和配置都匹配；不匹配就开新 attempt，并把旧 attempt 留在历史里。科学语义变了才开新 run，不要因为换了一台机器、换了一个 worker 或修了一个和科学无关的 bug 就重开 run。
+
+## 运行记录
+
+每个 run 都要留下身份链：稳定的 run 和 project ID、证据角色、依赖 ID；确切的命令和不可变配置，以及代码版本或源码快照；模型/checkpoint、数据/split、总体、seed、处理和评估器身份；环境、预期运行时、内存、存储和授权的算力计费；每次 attempt 的日志、结果、checkpoint、完成/失败标记和恢复路径；实际资源使用、协议偏离，以及这些偏离排除了哪些结论。
+
+记录按证据等级分层，debug 不必承担 publication 等级的成本：
+
+| 等级 | 最低记录 |
+| --- | --- |
+| debug | 命令、代码状态、路径、退出码和日志 |
+| canary | 再加上真实路径、组件参与、输出解析和资源观测 |
+| formal | 再加上规范 run ID、解析后的完整有效配置、数据身份和完整 attempt 历史 |
+| publication | 再加上前瞻注册、比较契约快照、统计单元和偏离后果 |
+
+正式 run 不能只留“确切命令或不可变配置”二选一。启动命令、解析后的完整有效配置、代码 commit 和 dirty diff、环境或镜像身份、从 loader/原生脚本/评估器继承的默认值、输入与输出指纹，都要一起保存；命令相同但默认值变了，仍然复现不出来。
+
+有后果的 run 要连到研究节点、比较 ID 和不可变的 `COMPARISON_CONTRACT.json` 快照/hash。抓取并指纹化实际生效的设置，包括从 loader、原生脚本和评估器继承的默认值。偏离记成预期/实际条件及其科学后果。用 pipeline 的 `research_state.py bind-run` 绑到现有 JSON run 记录，或者在既定 tracker 里记同样的绑定；不要另建一套 run 注册表。路径变了就在真实路径上验证映射。一个 run 可以忠实执行自己的 spec，却仍然在主表条件之外；把这个事实标出来并交付，不要把成功退出当成填格子的授权。比较的含义和允许的方法自由度归 `research-foundation`，不由启动器里的自动 allow/deny 分类器决定。
+
+正式数据集比较还要保留官方 split/合格总体身份、预期覆盖、实际样本身份/数量和缺失或失败的输出。canary 和部分 attempt 不能完成全协议格子；不要靠悄悄丢掉失败或改分母来改善报告指标。永远不要凭记忆里的说法启动。
+
+## 预注册
+
+一个 run 昂贵、难重复、定义论文结论、容易被配置漂移影响，或者看到结果后很可能被重新解释时，用前瞻性注册；调试、smoke test 和早期构建用普通 run 记录就够了。
+
+注册冻结的是一个 run 的科学含义，不冻结活的 program、方法 family、论文身份，也不剥夺重新设计的权利。这个注册不是项目的比较契约；引用预期的比较 ID、不可变 `COMPARISON_CONTRACT.json` 快照/hash 和研究节点，不要复制另一份活的协议。实际 run 记录之后才绑定解析出来的设置和偏离；预测不能认证实际执行了什么。
+
+记录问题、竞争预期、这个比较能区分什么；当前构建和语义匹配的替代；模型、数据、总体、split、处理、评估器、指标、seed、停止和授权预算；预期结果和真正意外的结果；正、零、负结果分别能教什么；任何结果都不能建立的、关于更大方法或 program 的结论；证据包要求的组件、utility 和 sanity 比较；代码/配置/checkpoint 身份，以及规范 run ID。数值预期从可达的 headroom、指标分辨率和已知方差来定，它们是解释用的预测，不是自动 kill、promotion 或进论文的门槛。
+
+启动之后，不要悄悄改候选、数据、分母、指标、停止或成功定义。被迫改动要版本化并解释；语义身份变了就开一个新的 run 记录。完成后原样保留前瞻预测，把 artifact 包交给 `method-development`。一个没命中的预测可能暴露缺陷、不成熟的实现、错误机制或糟糕的问题选择；它不重写预测，也不单独关闭一个方法 family。
+
+## 预检
+
+有后果的启动之前，确认这些方面，顺序按实际风险决定：选定的实验计划和当前权威没有过期；run 身份、实现、比较、数据、评估器、seed、停止、预测和输出路径一致；这次 run 触及的信息、处理、统计、能力或重建问题，按 `research-foundation` 的实验完整性规则检查；真实路径 canary 的原始输出、组件参与、底座能力、派生指标、日志和结果创建、checkpoint/恢复行为、运行时和峰值内存可接受；输出耐久可解析、attempt 路径独立、容量够、算力已授权。
+
+operations 只核验 readiness 证据是否存在、是否对应当前快照；它不重新决定比较是否科学上合理，也不自行改变处理。科学输入缺失或互相冲突，就退回相应的 owner：比较语义找 `research-foundation`，方法能力找 `method-development`，项目状态和启动决定找 `research-pipeline`。smoke test 只证明能执行；评估器或实现还在修，就把 run 标成调试证据。可行性检查要包括生成和打分，不只看训练；在把 campaign 押上去之前，先建立它们的内存、运行时、存储、依赖和输出语义。
+
+canary 按执行路径分类，不要机械地跑完整的“方法 × backbone × 数据集 × seed”小版本矩阵。先列出真实存在的路径类别，例如：单卡训练→生成→本地评估；多卡训练→分片生成→聚合评估；加载已有 checkpoint→仅生成和打分；远程生成 API→本地评估。每一类选风险最高的代表走一遍，检查组件参与、预测、打分、输出身份和可恢复性；执行路径真的共享时可以复用覆盖，并解释边界。一次通用前向不能认证每个 baseline。canary 输出和全协议比较结果分开，canary 降低风险，不保证没 bug。
+
+加速卡放置按真实路径 canary 或一个很近的已完成 run、当前占用、瞬时峰值和一个有意义的余量来定，不要发明通用的利用率或空闲显存阈值。方法形成期通常先跑一个配对开发 seed 并读完，再启动重复；不要为了找有利符号去搜 seed。启动后测有用的端到端吞吐，包括数据访问、生成、打分和输出写入，用这个测量预测到下一个可解释结果的时间，不用加速卡数量。异常慢的路径先查重复加载、串行工作、CPU/IO 等待或同步，再放大；加载和短 CPU 阶段可以合法，利用率本身既不证明进展，也不授权终止 job。
+
+## 启动
+
+读项目自己的指令文件（`CLAUDE.md`、`AGENTS.md` 或项目文档），项目规则覆盖通用机械；关键服务器信息缺了就问一个聚焦的操作问题。只应用和真实运行时匹配的环境规则：本地进程、SSH 直连 GPU、调度器、可选队列、GPU 共享、tracking、存储或恢复；不要把别的环境的规则套过来。
+
+- 本地进程：用现有项目环境和 launcher；分离长 run 前验证一个真实步和中断行为。非托管进程要记 PID、启动 token、命令指纹、cwd 和日志路径；PID 本身不是耐久身份。有进程管理器或注册表就用它，不要拿一个开着的终端当存活机制。
+- SSH 直连 GPU：核对主机身份、项目路径、环境、同步的代码/数据、空闲存储和 checkpoint 目的地。查当前 GPU 进程、内存、利用率和归属，然后只绑定允许的设备，容量按 canary 测出的峰值来。用项目耐久的机制启动，验证远程身份、日志增长和第一个真实步。只用项目授权的同步方式，并检查产生的 diff；不要把无关工作 stage、commit、push 当成启动副作用。SSH 断开不是 job 失败，重连后对账进程身份和 artifact。
+- Slurm 或托管调度器：用配置好的调度器；不要 pin 物理 GPU ID、不要在登录节点训练、不要绕过调度器所有权。记录调度器 ID、脚本/配置 hash、资源、依赖、输出/错误路径和最终 accounting 状态。进入队列不证明执行；验证 running 状态和真实步。只改资源的变动，如果方法、数据、比较、seed 和评估器都没变，可以作为同一个 run 的新 attempt，保留原因和 accounting。
+- 可选队列：只有项目真的配置了才用。提交一个完全指定、幂等的命令，记录 run 和依赖 ID。声称在等，只有在确切的注册表/队列身份或独立验证的 worker 存在时才算数。交付时匹配 project、run、attempt 和命令指纹；看结果之前先检查；传输或放置失败是操作事实。不要发明私有队列命令或 schema；队列不存在就用另一条已授权路径，只有完全没有路时才报告缺失依赖。
+- GPU 共享：项目和调度器政策允许才共享设备。算上模型、优化器、激活、dataloader、编译、评估、checkpoint、传输、碎片和其他可能增长的进程。按实测峰值和一个有意义的余量决定，不要用通用空闲显存或利用率阈值。启动后验证实际内存和第一步稳定性；放置或瞬时碰撞导致的 OOM 是操作原因，先改原因再重试。建立不了安全余量就串行或移走。
+- 资源池文件和租约：和最新明确授权、活的 worker/进程身份对账。配置记录不授予使用已释放 worker 的权限，过期预留也不证明容量被占。只修复或释放确认属于本项目、且不再需要的预留，走授权的协调者。租约锁坏了是执行缺陷：修它的所有权或路径，或者用明确授权的替代；不要悄悄绕过必需协调，也不要把协调失败变成无限期科学停止。报告实际争用和可用的授权替代，不要给同级任务一刀切优先级，也不要为已批准资源再次申请。
+- tracking 和凭证：tracking 能改善诊断或复现时就用；tracking 故障期间，本地机器可读结果仍然是权威。密钥和 token 永远不要放进项目指令、源码、配置、日志、prompt 或 shell 历史；用认证客户端、批准的 secret store、keychain 或不回显的临时注入。缺凭证就找它的 owner 或配置好的 provider。
+- 存储和清理：检查预期输出大小和目的地容量。保留承载论文结论的原始输出、配置、评估器身份、摘要，以及恢复或验证需要的 checkpoint。下载或重建之前，先解析项目规范的共享模型、数据集、环境和缓存路径；项目产生的 run 放在它分配的 artifact 根目录下。预测里算上临时文件、offload、缓存、日志和并发输出；实际增长偏离预测时去查。遵守本地工作区大小上限，靠放置和复用来满足，不要等磁盘满。避免反复传输没变的资产或完整日志，增量传输或紧凑证据包够用就用。破坏性清理缓存、模型、数据集、checkpoint 或远程 artifact 之前，先产出大小/来源清单，拿到用户明确批准；优先考虑可复现的公共缓存，但不要假设它们一定安全。
+
+campaign 的完整性重要时，用一份 `CAMPAIGN_MANIFEST.json`；它只跟踪执行和 artifact，不记录科学成熟度。命令尽量幂等。重试要么恢复兼容的 checkpoint，要么用一个新 attempt 目录。长 job 分离或交给调度器；启动后验证注册的进程/job 身份、第一个真实步、日志增长、结果路径和 checkpoint 行为。有注册表就登记长 job，用调度器 ID 或 PID 加启动 token 和命令指纹；单独的 PID、终端、队列行或 GPU 分配，不证明进展或完成。离开一个无人看管的长 run 之前，建立 monitor、接收方和恢复机制；启动并发模型会话时，也要算共享 provider 配额和主机容量，更多并发 agent 不一定提高研究吞吐。
+
+## 恢复
+
+OOM、抢占、SSH 断开、节点故障、磁盘故障和 checkpoint 缺失都是操作证据；记下原因，保留 attempt 历史。修好验证过的实现、优化器、评估器、集成或放置缺陷，并在受影响路径上验证修复。按变化的原因、可恢复的工作和授权成本决定重试，不用固定的尝试次数；重复一条没变的失败命令不是恢复。修复累积起来时，把实际成本和剩余障碍交回 PI 做执行决定，不要悄悄换比较。永远不要把“跑不起来”重新解释成科学结果。
+
+在授权的项目政策内重新分配。选定的、预检过的实验装不进包络时，给持久 PI 一个基于证据的资源申请，不要缩小比较或反复试探拿不到的硬件。超过用户锁定的预算、权限或资源边界之前，PI 去问；等待中的资源是操作事实，不是方法证据。
+
+主机断电或会话重启后，本地进程和队列事实在重新发现之前都算过期。对账当前进程集、cwd、终端 tail、注册表或队列身份、确切 worker 和最新 artifact。远程 worker 可能比本地会话活得久；注册的进程还在跑，就恢复监控，不要重新提交。它消失了，就重建原因，只从和冻结 run 兼容的 checkpoint 恢复；替换之前，排除一个重复的活执行，确认恢复可行，保留并链接旧 attempt。反复中断要诊断和做成本敏感的恢复决定，不是随便设一个重试上限；一个过期心跳或注册表行本身不够。
+
+provider 配额耗尽、认证丢失或父会话挂起时，把下一个动作和还活着的 job 分开保存在会话状态之外。有文档化的重置时间或支持的 retry 就用；不要对着同一个耗尽配额开替代会话，也不要假设所有远程 job 都随父会话死了。回来时先消费已完成结果、对账部分 attempt，再分配新工作。无法唤醒或缺凭证，要作为操作依赖报告，并给一条具体恢复路径。
+
+## 监控和交付
+
+把注册的 run 和真实进程、日志、输出、终止证据对账，从规范的 run 记录出发，不要从终端标题、PID、GPU 分配或会话摘要出发。解析 run 和 project ID、主机/环境、调度器 ID 或进程身份、非托管时的 PID 启动 token 和命令指纹、配置和命令、预期格子和依赖、所有 artifact 路径。身份不全，就先修记录，再把输出挂到项目上。
+
+只检查实际用到的执行机制。建一份带时间戳的账：声明的依赖或资源是否还没解决；匹配的进程或调度 job 是否存在并在推进；预期协议和规模是否真的跑了；预期输出是否可解析、终止证据是否干净；执行是停了、消失了、完成了，还是被明确取消。进程退出不是完成，活 PID 不是进展。用日志移动、调度事实、输出解析、完成标记和实际配置区分健康等待和操作停滞；这些观察不按状态标签替你选科学响应。
+
+观察机制按真实运行时选。优先调度器完成事件、耐久本地 watcher 或支持的任务通知；一个只写文件的 watcher 不能自己唤醒模型会话，确定接收会话和它怎么注意到事件，并在真实路径上验证交付。一个 job 或 campaign 复用一个 monitor，不要每个 turn 开一个新的。没有事件通道时，用有界的状态检查，间隔按预期进展、成本和平台限制来；能等就让父会话通过支持的 wait 保持活着。会话不能等或自动恢复时，保留完成位置和确切的恢复动作，并报告这个限制；不要承诺后台跟进、发明 timer，或者用长 SSH/sleep 循环当唤醒机制。没有用户授权，不要建周期自动化。
+
+监控要把 `execution_completed` 和 `result_delivered` 分开：远程任务完成，不等于 PI 已经收到并对账。当前会话还活着、宿主支持 wait 或事件通道时，主动消费完成结果；否则保存规范恢复记录，明确报告通知不可用，结束当前动作。不要用“安静等待”实现一个不受控的长循环，也不要暗示会在后台自动返回。长 job 在跑时，推进真正有用、不依赖结果的工作；没有有用工作剩下时，安静等待比为了显得活跃去生成启动文书或额外实验更健康。
+
+宣布执行完成之前，验证注册身份、终止证据、预期格子、可解析 artifact、实际配置和偏离。把 run 记录、原始路径、参与度和评估器证据、headline 数值和未解决异常交给 PI。分清执行完成、证据有效和 PI 解释；没打分或没验证的工作不要标成可比较，只有 PI 在读证据之后更新科学状态。返回实际交付了哪个比较，不只返回退出状态；未解决的偏离保持可见，启动成功、指纹匹配和 run 完成都不决定表格资格。矩阵要把完成、部分、不兼容和未解决的格子和选定的比较计划及其表格来源对账；一个方法、backbone 或 benchmark 上的成功 run，不能代表其余部分。如果持久 PI 自己也是执行者，就自己做这次证据交接并继续解释；如果它收不到事件，按上面的交付限制处理，不要等用户消息来冒充自动接收。
+
+## Campaign
+
+几个格子、worker、baseline、数据集、模型或 seed 组成一个证据包时，用 campaign 的方式。科学解释留在 `PROJECT_STATE.json` 和它生成的树里；manifest 只记执行。在 launcher 旁边放一份 `CAMPAIGN_MANIFEST.json`，用 `campaign_manifest.py` 和它的校验器当 schema 权威，命令看 `--help`。manifest 标识 campaign，保存 `comparison_contract_snapshot` 的路径和 hash、本 campaign 选择执行哪些语义格子、执行配置和依赖；它不复制、不重新定义科学协议。每个语义格子记录 ID、不可变指纹、目的、方法、表面、模型、seed、依赖、机械状态、`evidence_role` 和 attempt 历史；租约字段（worker、token、到期时间）单独记录，不要和证据角色混用。
+
+格子状态按一条明确的状态机走：
+
+```
+planned → ready → claimed → running → output_written → validated → completed
+```
+
+`promote` 把依赖已满足的 `planned` 推到 `ready`，`claim` 也可以直接原子认领 `planned` 或 `ready`；`start` 进入 `running`，`output` 记录输出并进入 `output_written`，`validate-cell` 检查完成标记和 artifact 后进入 `validated`，`complete` 发布 `completed` 且重复调用幂等；`fail`、`mark-unknown`、`requeue`、`invalidate`、`cancel` 处理其余分支。
+
+失败走 `failed`，身份或终止证据不清走 `unknown`。`claimed` 必须带 worker、lease 和 attempt ID；认领要通过 helper 或调度器/数据库事务原子完成。进程退出不等于 `output_written`，输出存在不等于 `validated`；只有成功退出、输出解析和完成标记验证都过了，才发布 `completed`。完成发布必须幂等，两个 worker 不能发布同一格子的两个有效完成；完成标记写入失败时进入 `unknown`，先对账，不直接重跑。lease 过期只表示需要核查，不自动证明 worker 已死亡。
+
+每个 attempt 给一个新的可写目录，绝不混用重试或 worker。启动前立刻重查依赖和共享 manifest，不要相信过期的固定分片。一个全局 ready 的格子，只允许满足该格子资源标签、环境约束和数据可见性要求的 eligible worker 认领；GPU 类型、显存、多卡拓扑、CUDA/驱动、缓存、容器和网络访问都算约束。每个会改变比较的输入都要指纹化；拒绝的是同一格子没有解释的重复有效认领或重复发布，带 `retry_of`、`reproduction_of` 或 `invalidates` 关系的新 attempt 要允许。未知或过期的 attempt 先对账再明确重新排队，保留它的历史。检查目的地容量，覆盖缓存、预测、checkpoint、临时保存和并发写入。
+
+独立且就绪的格子按实测内存峰值和端到端吞吐并发安排。一台设备上多进程只有在授权、且合并的瞬时峰值、CPU/RAM、IO 和打分需求都装得下时才合适；测共置有没有提高有用吞吐，而不只看进程数。语义依赖的工作保持顺序；下载、安装或共享预处理能在别处做时，不要把整个配额占满。在真实 worker 上验证并发：不同被认领的格子真的在推进，不只是有活 PID。启动后测持续吞吐，检查串行的模型加载、tokenization、数据访问、同步和打分瓶颈，先优化再放大。要求高 GPU 利用率可以作为调优动机，但通用的 90% 下限或一次采样峰值都不建立执行质量；性能改动要保持数值和协议等价，并按实测进展刷新预测。
+
+并发不变量：一个选定的领域矩阵，要有一条文档化的命令能从 manifest 跑起或恢复整条 campaign，用现有项目环境和授权 worker；worker ID 和资源包络来自当前项目权威，不是这个 skill 里的例子。这条命令要做缺的工作并报告未解决格子；launcher 成功退出或部分输出都不代表矩阵完成。launcher 拥有实际实验命令：认领格子，把确切命令/配置记进 attempt 目录，启动，验证后才调完成。共享存储没有可靠的 POSIX 建议锁时，用调度器原生事务。
+
+## 故障测试
+
+执行协议要靠故障测试来验证，不能只靠文字审阅。至少覆盖：
+
+| 场景 | 期望行为 |
+| --- | --- |
+| 两个 worker 同时认领同一格子 | 只有一个原子认领成功，另一个拿到明确的 already-claimed |
+| worker 写完结果、写完成标记前崩溃 | 格子停在 output_written 或 unknown，对账后才发布或重排 |
+| PID 被操作系统复用 | 启动 token 和命令指纹不匹配，拒绝把新进程当成旧 job |
+| SSH 断开但远程 job 仍存活 | 重连后按注册身份恢复监控，不重新提交 |
+| checkpoint 与当前配置不兼容 | 不恢复，开新 attempt，链接旧 attempt |
+| 科学配置相同但代码缺陷已修复 | 同一 run，新 attempt，带修复说明 |
+| watcher 在跑但没有会话接收事件 | 记录 result_delivered=false，报告通知不可用，保存恢复位置 |
+| 部分样本打分失败、输出数量不完整 | 格子不进入 completed，缺口可见 |
+| worker 不满足格子的资源标签 | 不能认领，等 eligible worker |
+| 完成发布被重复调用 | 幂等，不产生第二个有效完成 |

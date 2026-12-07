@@ -52,5 +52,5 @@ pause 5
 slide "Then continue the research loop"
 printf '/firm:method-development "Develop the primitive from this evidence"\n'
 printf '/firm:method-development "Plan the decisive construction experiment"\n'
-printf '/firm:research-review\n\n'
+printf '/firm:research-pipeline\n\n'
 printf 'A failed method is evidence—not a verdict on the field.\n'

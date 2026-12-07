@@ -6,7 +6,7 @@ independent confirmation of the report's project-level allegations and frequenci
 The review used excerpted session material; a missing action in that material is not
 proof that it never occurred.
 
-The change preserves six skills and their specialist references. Scientific decisions
+The change preserves five skills and their specialist references. Scientific decisions
 remain with the PI. No new periodic reviewer, fixed GPU-hour cutoff, variant limit,
 automatic research state machine, or mandatory full-table gate was introduced.
 
@@ -22,7 +22,7 @@ automatic research state machine, or mandatory full-table gate was introduced.
 | P8 User as institutional memory | Persist explicit durable protocols with scope and provenance in their existing project owner; replace superseded instructions and carry them into handoffs. | `research-pipeline/SKILL.md`; `scripts/lib/project-contract.mjs` |
 | P9 Unowned paper agenda | The PI proposes contribution framing, title, abstract, evidence selection, and remaining submission work, while preserving final human authority. | `research-pipeline/SKILL.md`; `paper-writing/references/paper-writing.md` |
 | P10 Recurring writing problems | Keep accepted editorial lessons and concrete examples in the existing author argument or plan; apply across rewrites and test with a fresh reader. | `paper-writing/references/paper-writing.md`; `paper-writing/references/auto-paper-improvement-loop.md` |
-| P11 Passive research judgment | Interpret consequential results and stalled construction arcs without waiting for a user challenge. Independent review remains sparse; a verified finding includes repair and inspection. | `research-pipeline/SKILL.md`; `research-review/SKILL.md` |
+| P11 Passive research judgment | Interpret consequential results and stalled construction arcs without waiting for a user challenge. Independent review remains sparse; a verified finding includes repair and inspection. | `research-pipeline/SKILL.md` (fresh-context subagent when needed) |
 | P12 Milestone treated as endpoint | Continue from an intermediate deliverable to its scientific consequence and next authorized action. Real waits, platform limits, user boundaries, and completion remain legitimate. | `research-pipeline/SKILL.md`; `research-pipeline/references/collaboration.md` |
 | P13 Infrastructure death | Account for shared quotas, preserve live-job and recovery identity, reconcile on return, and verify that a notification mechanism actually reaches its recipient. | `experiment-operations/references/run-experiment.md`; `experiment-operations/references/monitor-experiment.md` |
 

@@ -25,7 +25,7 @@ The installer:
 - archives changed, retired, and known legacy research runtime files on the Desktop;
 - removes only previously managed or explicitly listed retired skills;
 - leaves unrelated user skills untouched;
-- installs the six skills and the host-appropriate prompt under `~/.claude` or
+- installs the five skills and the host-appropriate prompt under `~/.claude` or
   `~/.trae`.
 
 For a research project, copy `CLAUDE-RESEARCH.md` into the project root and launch the
@@ -36,7 +36,7 @@ only when its project state and raw artifacts are present on that computer.
 
 ```bash
 python3 skills/research-pipeline/tests/check_semantic_contract.py
-python3 -m unittest skills/research-review/tests/test_evidence_lineage.py -v
+python3 -m unittest skills/research-pipeline/tests/test_evidence_lineage.py -v
 while read -r name; do
   case "$name" in ""|\#*) continue ;; esac
   diff -qr "skills/$name" "$HOME/.claude/skills/$name" || exit 1

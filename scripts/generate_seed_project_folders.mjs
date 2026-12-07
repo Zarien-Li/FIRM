@@ -152,7 +152,7 @@ function validateProject(project, index, request) {
 
 function validateManifest(input) {
   const object = requireObject(input, "manifest");
-  checkAllowedKeys(object, ["schemaVersion", "request", "researchSources", "projects"], "manifest");
+  checkAllowedKeys(object, ["schemaVersion", "request", "researchSources", "unknownFields", "projects"], "manifest");
   if (object.schemaVersion !== 2) throw new Error("manifest.schemaVersion must be 2");
 
   const requestInput = requireObject(object.request, "request");
@@ -195,6 +195,19 @@ function validateManifest(input) {
     throw new Error("researchSources must include at least one primary paper");
   }
 
+  const unknownFields = object.unknownFields === undefined
+    ? []
+    : requireArray(object.unknownFields, "unknownFields").map((item, index) => {
+        const label = `unknownFields[${index}]`;
+        const entry = requireObject(item, label);
+        checkAllowedKeys(entry, ["field", "missing", "nextSource"], label);
+        return {
+          field: requireString(entry.field, `${label}.field`),
+          missing: requireString(entry.missing, `${label}.missing`),
+          nextSource: requireString(entry.nextSource, `${label}.nextSource`),
+        };
+      });
+
   const projectInputs = requireArray(object.projects, "projects", 1);
   if (projectInputs.length > request.maximumProjects) {
     throw new Error(`projects contains ${projectInputs.length} entries but maximumProjects is ${request.maximumProjects}`);
@@ -208,7 +221,7 @@ function validateManifest(input) {
     }
   }
 
-  return { schemaVersion: 2, request, researchSources, projects };
+  return { schemaVersion: 2, request, researchSources, unknownFields, projects };
 }
 
 function slugify(value) {

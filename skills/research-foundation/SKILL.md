@@ -1,86 +1,139 @@
 ---
 name: research-foundation
-description: "Own a research program's empirical foundation: understand the project, read recent published methods, establish comparable benchmarks and backbones, and deliver an executable comparison matrix with trustworthy behavioral evidence. Use for field contact, frontier refresh, or a baseline-first research commission."
+description: 给研究项目打地基：按方向侦察、基础审计、baseline 复现、完整性审查四种模式，选方向、生成项目、摸清已发表方法、复现可信 baseline、定评估器和数据协议。用于领域接触、前沿刷新、baseline 复现或证据完整性审查；不用于接管项目主线、设计新方法、执行长期实验、独立审查结论或单纯论文润色。
 ---
 
-# Research Foundation
+# 研究基础
 
-Build the field and evidence foundation without taking ownership away from the persistent
-`research-pipeline` PI. Load only the reference needed by the live question, while
-preserving the distinctions among program selection, literature decisions, and empirical
-reproduction.
+这个 skill 给 `research-pipeline` 的 PI 打地基：领域里已经有什么、哪些比较公平、baseline 能不能信、证据够不够支撑下一步。项目主线、方法设计、实验执行和独立审查仍归各自职责。做完当前模式的产物，就结束该模式并交回 PI；这不结束已有的全流程研究委托。PI 自己使用本 skill 时，自行综合结果，在原授权内选择并推进下一步，不另等用户催促；只受委托做局部任务的协作者不自行扩权。
 
-## Own The Foundation, Not Just Its Parts
+## 四种模式
 
-The PI should not wait for the user to ask separately what the project studies, which
-recent methods matter, what their papers evaluate, which comparisons are fair, what
-the eventual tables contain, or whether the experiment budget is feasible. Establish
-and maintain that connected account from project artifacts and primary sources.
+| 模式 | 什么时候用 | 产物 | 本模式的交付边界 |
+| --- | --- | --- | --- |
+| 方向侦察 | 用户给一个宽方向、问值不值得做、要刷新前沿，或要从稀疏 brief 生成项目 | 排序后的方向集，或 project-generation manifest | 输出后停；不初始化项目，不跑实验 |
+| 基础审计 | 项目已有，要建方法地图、比较契约、主表预览 | 三张工作账和比较契约 | 输出后停；不设计新方法，不启动正式复现 |
+| baseline 复现 | 要复现某个已发表方法、验证评估器或底座能力 | 复现记录和已验证 baseline | 输出后停；不扩展到无关文献，不自动开全量 campaign |
+| 完整性审查 | 证据要指导方法、支撑比较或论文结论，需要查信息边界、匹配对照、统计单元或结果重建 | 受影响证据和未解决问题 | 输出后停；不接管整个项目审查 |
 
-Distinguish the commissioned field, current idea, and what has actually been implemented
-and learned. Build a published-method map, reconcile benchmark and backbone semantics,
-and preview the comparable main table. Before writing a new harness or baseline port,
-look for the best existing repository for the actual task and protocol. Use
-[baseline.md](references/baseline.md) to verify a strong published method on a real path,
-reuse trustworthy data and evaluation code, and keep paper-specific computation native
-where a shared harness would change it. A run that returns a score is not proof of a
-faithful comparison.
+一次调用通常聚焦一种模式；一句话里有几个模式时，按当前最需要解决的问题选一个，不必按固定顺序走完。项目根目录先确认；改状态文件前先读现有文件，不要从 cwd 猜项目。
 
-When the user commissions baseline-first research, completing the selected non-method
-comparisons is legitimate work before a candidate exists. Do not replace that commission
-with one checkpoint test or silently reduce it to a small pilot. Explain incompatible
-cells or a measured budget conflict instead of manufacturing coverage. Without that
-commission, choose the foundation depth that serves the current scientific question.
+## 方向侦察
 
-Deliver the authorized full comparison and show what it lets the PI learn. On
-development evidence, connect the table to aligned cases: where a strong method
-succeeds, where it fails, and where a serious rival behaves differently. Explain
-what assumption these observations put in doubt and which unresolved difference
-could change the design. A ranking alone does not locate a problem worth solving.
-If the comparison cannot distinguish explanations, pass on that uncertainty and
-the relevant cases, not a named failure or a proposed method. Preserve the main-table
-conditions in `COMPARISON_CONTRACT.json`; diagnostic freedom does not redefine them.
-Link formal runs and table cells to its versioned comparison identities, actual
-settings and deviations using the shared
-[research memory protocol](../research-pipeline/references/research-tree.md).
+选一个中观的研究场：比整个领域窄，比一个模型、指标、层、数据集格子或模块宽；有标准的输入输出或训练对象，一个主要价值面；做得最好能改变社区的一个决策，而不只是改善私人切片。看它有没有这些条件：科学或实用价值清楚，顶会社区活跃；有公认 benchmark 或真实工作流，残余行为能检查；有强已发表方法和可复现实现；模型、数据、评估和算力够做有意义的接触；存在一个没被 headline 指标耗尽的共同张力、权衡或假设；能容纳一个简单可复用的原则，扛得住模型换代。
 
-## Keep The Research Decision In Context
+去最近的接收论文、会议论文集、官方仓库、benchmark 文档、leaderboard、附录和实现 issue 里看：社区信什么结果，哪些方法反复出现，它们做了什么权衡，用户还不能可靠依赖什么。论文的 limitation 段落是待验证的线索，不是项目前提。一个领域有 benchmark、也有可行实验，这只是值得调查的机会，还不是 seed；问题很精确但暂时没有可行的入手方式，也只是研究线索，不是可以启动的项目。
 
-For a request to inspect the whole project, first map its authority, source, experiments,
-results, and historical material. Read relevant implementations and evidence deeply;
-do not concatenate the entire tree into the PI context or let old volume determine the
-current question. Use bounded full-paper and code-reading collaborators through
-[collaboration.md](../research-pipeline/references/collaboration.md). The PI retains
-selection, comparability, and interpretation, not every extracted page or setup log.
+用户要在几个方向里选时，给一个小的排序集，每项写清价值、公认面、代表方法、时效、透镜、方法级机会、资源现实、主要风险和第一次接触；推荐一个并说明理由。选定后把一手来源和选择理由交回 PI，由 PI 更新项目状态；用户 seed 保留原文，选择理由标成解释。这一步的停止条件是排序集或 manifest 写完；不要顺手初始化项目，也不要为了确认方向去跑第一个实验。
 
-Keep the field, comparison meaning, and evidence that changes the next decision
-recoverable. Use the existing baseline evidence or project state for the handoff;
-the campaign manifest holds execution truth. Before extending a comparison, ask
-what the extra evidence could change. Completing an explicitly commissioned matrix
-is itself a purpose; outside it, retain a decisive matched rival or control but do
-not turn a literature collision check into a reproduction campaign. On resumption,
-verify comparison and artifact identities before dependent work.
+### 从稀疏 brief 生成项目
 
-## Route The Work
+用户只需要给：目标 venue 或期刊、一个或几个宽方向、最多几个项目、算力包络，以及真正重要的数据、标注、模态或贡献排除项。生成方负责剩下的研究，不要让用户去命名 failure、benchmark、baseline、机制或方法。
 
-- For portfolio direction selection, broad-program refresh, feasibility, or project
-  generation, read [frontier-direction-discovery.md](references/frontier-direction-discovery.md).
-  For folder generation, also read
-  [project-generation.md](references/project-generation.md) and use
-  [project-generation.schema.json](references/project-generation.schema.json).
-- For papers, implementations, benchmark semantics, closest-work comparison, or a
-  novelty/ownership question, read [research-lit.md](references/research-lit.md).
-- For accepted-task contact, published-method reproduction, evaluator validity,
-  substrate competence, or raw success/failure reading, read
-  [baseline.md](references/baseline.md).
-- When method-guiding or claim-bearing evidence requires an explicit information
-  boundary, matched treatment, statistical-unit check, competence check, or artifact
-  reconstruction, read
-  [experiment-integrity.md](references/experiment-integrity.md).
+项目生成模式默认只用现有公开任务、已发布标签、自动评估或自然可得的系统证据；不新建 benchmark，不收集新的人工标注、偏好、评分或判断。这是系统默认，不是用户锁定；用户明确允许时可以覆盖，但要在 manifest 的 `exclusions` 和项目边界里写清楚。这套流程偏向论文项目；如果用户要的是长期 program 或非论文交付物，不要硬套 venue 和论文路线。
 
-These references retain the full pre-consolidation instructions. They are complementary
-views of one foundation, not sequential gates. Synthesize their output into the single
-project state owned by `research-pipeline`. Use `experiment-plan` within
-`method-development` for matrix budgeting and `experiment-operations` for implementation,
-canaries, concurrent execution, recovery, and completion. Routing work does not discharge
-the PI's responsibility for the resulting foundation.
+从一个真实任务、训练过程或工作流出发，读强方法的实现、证据和假设：它实际做了什么，为什么在普通情况下有效，headline 结果还分不清什么。用现有预测、case、表、trace 或代码，把一个具体观察追到一个有后果的开放问题。观察暂时验证不了，就标成 lead，并写清什么现有证据能解决它；不要把 limitation 段落或一个听起来合理的 failure 故事升级成事实。
+
+好 seed 会做出一个改变研究选择的区分。比如一个音视频模型可能拒绝无关音轨，却分不清两个可见动作里哪个发出了合理的声音；问题不是它能不能在更大的音视频测试集上刷分，而是它能不能使用关于特定事件的证据。这个问法不预设融合模块。动机写成一段能讲给同事听的短论证：incumbent 为什么意外地好，它还不能告诉我们什么或可靠地做什么，解决这个 gap 对原任务为什么重要。问题要具体到能设计实验，但答案保持开放。
+
+然后把区分变成一个初步的设计原则：用普通文字说明，研究可以和最强方法有什么不同，这个改动为什么可能帮到那些 motivating cases。这个想法不声称知道原因，也不承诺某个模块、公式或 recipe。seed 应该给 PI 一个可以推理、可以试的想法；如果它失败了，换想法，原问题保留。“先复现 baseline，再找方法”不算一个想法；在最近的 work 之后没有合理想法，就继续调查，不要渲染出一个项目。
+
+生成多个项目之前，先看现有 portfolio 里的 `PROGRAM_ORIGIN.md` 和 `PROJECT_IDENTITY.json`。比较这些项目会改变什么决策，不看名字。两个项目如果用基本相同的证据解决同一个不确定性，就合并成一条研究线；换个模型、venue 或初始算子，不构成新身份。
+
+### manifest 和渲染
+
+manifest 的字段、必填项、枚举和 pattern 以 `assets/project-generation.schema.json` 为准，正文只解释字段的科学含义，不再抄一份字段清单。`communityPrize` 写一个正确答案会改变的真实决策，`canonicalObject` 写研究对象，`nonBindingLens` 写开放区分和初步想法，`firstEmpiricalContact` 写最早有信息量的接触，`selectionSources` 指向选它的来源。所有前沿事实和 baseline 身份都要能指到一手来源。
+
+需要填但暂时不知道的事实，不要编。用 schema 里的 `unknownFields` 记录：字段路径、缺什么、下一步去哪查。不要为了通过校验把未知值填成猜测，也不要改 schema 来接受编造的值。
+
+manifest 写完后先校验，再渲染。校验用 `assets/project-generation.schema.json` 和当前环境可用的 JSON Schema 2020-12 校验器；先探测有没有，没有就按 schema 的 required、enum、pattern 做结构核对，并在 manifest 旁记下校验方式。不要因为找不到校验器就跳过校验。校验失败就回一手来源修字段，不要改 schema 或渲染器来接受坏数据。
+
+渲染是用户的显式接受动作。优先用源仓库的 `generate_seed_project_folders.mjs`；没有它时按 schema 校验 manifest，用 `research_state.py init` 建状态骨架，按同样的文件清单从 manifest 和模板生成，最后 `check` 和 `render`，并逐个核对文件能指回 manifest。渲染器拒绝覆盖已有根目录；已有目录、过期 manifest 或 schema 版本不匹配时，换一个新根目录重新生成，或者让 PI 先核对旧项目。用户只接受部分项目时，复制 manifest，删掉未选中的项目，再渲染，原 manifest 留作提案记录。
+
+### 读论文
+
+方向侦察和基础审计都要读论文，方法一样：理解这个领域怎么把一个想法做成有支撑的贡献，不是为了摘 baseline 数字或找没人用过的模块。选和当前想法相关、推理方式不同的代表性工作，不按阅读配额选。读完整的论证和关键方法、结果、附录；细节会淹没 PI 时，用有边界的独立读者。
+
+把链条重建出来：之前的局限是什么，什么事实或洞见让改动变得可信，实际做了什么操作，什么证据把它的收益和严肃替代方案区分开。理解作者为什么改数据、学习规则、推理过程或表示，而不是改别的地方，以及这个改动保留了什么有用行为或成本。创新口号、摘要或组件清单，给不出这套推理。作者声明和比较实际建立的东西要分开。这是重建一篇论文公开的论证，不是作者的私人发现史；推断出来的理由要标成推断，并回论文里检查支持。
+
+做领域比较委托时，要建一张带日期的方法地图，不能停在最初几篇看起来相关的论文。搜要求的发表年份，包括当前年份；区分已接收/已发表和 preprint/release version；有影响力的老 incumbent 要保留。要求的数量或年份分布是覆盖目标，不是导入无关任务、或者把 backbone、消融、改个名字的版本算成另一个已发表方法的许可。缺覆盖就从来源解释，不要制造。
+
+读够重建评估契约的材料：论文、附录、实现，按需要深入，不必每篇从头读到尾。记录发表身份和主要 URL、方法计算、数据集和官方 split、指标、backbone 和 checkpoint 版本、训练/评估设置、信息和监督、资源需求、架构依赖。区分论文说的、发布代码实际支持的，以及项目打算适配的。搜索片段和另一个模型的摘要，不能建立这些事实。
+
+把接近的工作分类：要复现的已发表 baseline，可继承的组件或想法，需要匹配比较的实证威胁，相邻类比，或者宽泛背景。不要从标题或摘要相似就推断工作重合。一篇论文只有在实现同一个核心想法，或者在可比契约下做了同一个实际任务且没有你声称的优势时，才真正挡住新颖性或价值声明。是否完全重合，仍然要做语义和经验比较。这里给方法地图和最近工作；是否构成新颖性声明，由 `method-development` 结合方法设计判断。
+
+## 基础审计
+
+接手一个方向，先建三张工作账，不等用户来问。第一张是方法地图：这个任务上哪些方法算已发表基线，各自的论文、年份、原生 benchmark/backbone、评估协议是什么，哪些是 backbone 控制，哪些是匹配对照；覆盖到哪、出处和阅读状态也记在这张账上。第二张是比较条件：数据版本、split、评估器、指标、聚合方式、允许的方法自由度，哪些还没查清。第三张是主表预览：行是方法，列是 benchmark/backbone，指标方向、协议、成本都写清楚；没跑过的格子写 `-`，并注明是计划、不兼容、卡住还是失败。这是比较计划，不是手稿，也不证明论文成熟。
+
+三张账是工作记录，不是项目科学状态。方法地图每读一篇论文就更新；比较条件在协议或 baseline 事实变化时更新；主表预览跟着实际 run 和契约变化。`PROJECT_STATE.json` 由 PI 写，只在当前综合判断、结论或下一步发生实质变化时更新。这样既不漏记文献覆盖，也不会每读一篇论文就改科学结论。
+
+主表比较要从用户指令、公认的 benchmark 协议和 baseline 产物里恢复，不能靠一个冻结的 CSV 或分数向量。比较契约里至少保留这些含义：输入信息和上下文、模型规模/训练 regime；数据版本、预处理、split 和合格总体；任务、目标、horizon；评估器、指标单位、聚合方式和失败处理；checkpoint 或变体选择、约定的资源和调参条件。不知道的就写不知道，别因为数据集名字和输出长度一样，就假设分数可比。
+
+主表要有一个 `benchmark_anchor`：领域公认的标准任务、部署流程或自然总体。其他证据标成 primary、training 或 diagnostic。合成数据、生成数据、项目自定义切片可以暴露机制，但不能替代 anchor，除非它们自己有独立的领域价值，并且项目有意重新落地。确认代表性样本真的实例化了目标对象，主指标真的能登记改进；截断的任务、不敏感的聚合指标、手挑的干净区域，只能当诊断，不能承载问题或论文身份。
+
+还要列出系统在真正部署决策时能拿到什么信息。oracle 区域、gold 边界、隐藏标签、未来上下文、特权标注、干净子集，可以定位剩余空间，但不能证明存在可部署的开口。方法形成之前，要么用可得输入实现这个原则，要么把它留成未解决的诊断机会。
+
+基础审计的停止条件是方法地图、比较契约和主表预览写完。不要顺手设计新方法，也不要启动正式复现或全量 campaign。
+
+## baseline 复现
+
+用户说“跑个 baseline”，通常指的是复现近期论文提出的方法，不是拿 Qwen、Llama、CLIP 的原始 checkpoint 跑一遍。已发表方法基线要有名字、论文、venue/year、操作语义、实现和评估协议。backbone 或 substrate 控制是没改过的底座模型、检索器、模拟器或执行系统，用来确认基础能力和剩余空间。匹配对照或消融用来把增益归因到具体改动。老方法如果仍是公认 incumbent，就保留。
+
+看底座能力。底座在 zero-shot 或原始 recipe 下表现差，不等于它不能通过合格训练胜任任务；要区分 zero-shot 能力、训练不足、执行路径错误和真实容量限制，把问题标成未解决的底座假设。不要为了消除它静默更换 backbone；底座改变是否构成新比较，由比较契约判断。
+
+更便宜的 proxy 能不能承重，取决于具体结论：一个 proxy 可能足以支持狭窄的机制结论，却不足以保留完整对手排序或主表胜场。proxy 特有的失败不能重新定义项目，除非它有自己公认的价值和对手。
+
+自制 heuristic 不能继承已发表方法的名字、证据地位或强 incumbent 身份；但只要它能回答明确的科学问题，就可以作为清楚标注的 sanity、matched 或 diagnostic control 进入相应比较。不要为了把表填满，自己发明一个弱启发式当已发表 baseline。
+
+在报告优化收益或形成正式比较之前，通常至少要复现一个强的近期已发表方法，并找出最强的功能对手和机制上最接近的对手；做不到就记下具体卡点，方法声明保持临时。这些是起步覆盖，不是固定配额；结论需要哪些对手，由它实际欠下的比较决定。探索性构建可以在修一个昂贵 comparator 的时候进行，但 PI 保留所有权，成熟度保持临时。
+
+方法可以在明确标注的诊断条件下形成和迭代——廉价 proxy、受控切片、小规模诊断都行；但正式结论、主表胜场和公平比较必须在目标契约下确认。诊断条件不得静默替换主比较，也不能把诊断胜场算进主表。
+
+启动正式复现前，确认选定仓库、数据、预期资源和验收标准；在已授权预算内由 PI 决定，超出预算或需要新资源再问用户。不要在没有计划时下载大模型、配旧环境或跑全量数据。
+
+选代码从 accepted task、主表条件和最强的已发表比较出发，先看官方仓库和维护良好的复现，再考虑自己写 harness。选代码看它能复现什么：一个能验证的强方法、真实的 benchmark 输入和原始输出、评估器是否忠实、和目标 backbone 是否匹配、需要改多少语义。README 全不全、新不新、star 多不多，都不是复现证据。版本要 pin 住，记录哪些是复用的、哪些是改的、哪些不支持。loader、评估器和调度如果语义一致就复用；作者方法特有的训练或推理逻辑，如果共享 trainer 会改变它，就保持原生。一个统一的表不要求统一的实现。没有单个仓库合适时，在输出/评估边界拼几条忠实的上游路径，只写缺的部分。
+
+忠实的适配可以进主表；代理、不完整的 hook 或替代实现，不能继承已发表方法的名字和证据分量。改动要在结果旁边标清楚。
+
+在放大一条关键路径之前，拿一个独立于本地移植和它的测试的预期来对照实际行为：论文、附录、pin 住的上游执行，或者 benchmark 评分规则下的已知例子。验证真实强方法路径，包括方法最核心的计算和真实评估器在已知输出上的行为；相关路径没变，就复用这份证据。canary 只证明它检查过的那些行为，不证明全量能力或性能。
+
+如果本地复现在同一协议下明显低于论文，先对 checkpoint、数据、评估器、优化和报告语义，或者把 anchor 标成未解决；不要把更弱的数字冻成现有最强方法。复现修复拖长时，重新评估当前实现是不是获取可信领域接触的最佳路线，可以考虑兼容的 pin 环境、另一个忠实实现，或者一个能跑的现有方法，但保留未解决的比较义务。训练位置或评估器的语义变化要记录，不能把一个机械上能跑的替代品叫忠实。
+
+决定性的已发表 baseline 如果太贵，就把这个比较欠账记下来：找忠实实现、可复用的兼容产物，或者真正更便宜的等价执行路径；都没有，就向用户申请真实资源缺口，或者提出诚实的声明/比较修订，不要悄悄换掉委托。自制 solver、不完整移植或更便宜的代理，不能继承已发表方法的名字或主表地位。开发可以继续，但不能抹掉这个缺失的决定性对手，也不能把没测过的分数当成已经赢了。
+
+读行为放在复现之后：在自然的开发案例上读能打方法对齐后的输出，看它在哪里成功、在哪里失败、和对手在哪里分歧。保留能区分不同设计响应的反例。把测量或执行失败和模型行为分开。给 PI 的是观察和产物位置，不是又一个指标或一大堆 case。用开发 split 或独立可采的证据做设计，别把留出的最终评估集变成开发集。
+
+baseline 复现的停止条件是复现记录和已验证 baseline 写完。不要扩展到无关文献综述，不要因为复现修复拖长就自动开完整 campaign，也不要用一个跑通但结果很差的 seed 关闭方法家族或 program；把这个观察交回 PI。
+
+## 完整性审查
+
+复现过程中的日常检查留在 baseline 复现；这里处理跨证据、跨结论的完整性问题。当证据可能指导方法、支撑关键比较或支持一个声明时，先看它实际测了什么，这个比较能不能回答科学问题。
+
+信息边界要在第一个结果被允许选择或重塑方法之前画出来：哪些 train/dev/test 记录、标签、参考、生成输出、缓存、检索库、demonstration、teacher signal 和外部模型进入每个阶段；哪些证据在选择 prompt、checkpoint、停止、阈值、切片、reader、变体、机制、超参和 headline statistic；在 temporal、online、编辑、检索、交互或有状态系统里，每个决策时刻存在什么信息，可变状态什么时候变；评估器怎么解析、过滤、聚合、打分、处理缺失输出；报告的量代表哪个自然总体和抽样框。至少把一个已知例子追过真实代码路径。开发证据可以形成方法，但确认证据必须独立于它要评估的那些选择。信息路径实质变了，就重新考虑依赖它的结果，不要用文字保留。
+
+统计单元和总体也要记：分析单元、独立抽样单元、重复测量结构、层级或聚类、纳入规则和加权。不确定性估计要匹配真正独立变化的单元；item 级重采样替代不了 author、subject、graph、conversation、environment、checkpoint 或 run 层面的变异。对比中保持被评估总体固定，除非总体变化本身就是 estimand。合成、生成、proxy、模拟、采样和人工评估的目标要如实标注；信号再干净，也要单独说明它代表哪个自然总体。
+
+正式 portfolio 比较用完整官方 split 政策。接受一个完成的格子之前，把预期覆盖和原始样本身份、缺失输出、实际分母对上。一个匹配子集仍可能违反委托的全量协议；行数齐全仍可能有重复或泄漏。
+
+比较两个系统时，把所有差异列出来：数据暴露、标签、监督、工具、目标、课程、适配、优化、算力、停止、候选池和评估器。一个复合对比可以估计部署包的整体效果，但不能把结果归因到某一个组件。用匹配对照或相关的因子对比来识别组件贡献。一个更窄的包级声明可以诚实描述观察到的效果，但不解决原来的归因问题，也不建立所提出的原则。这个区分要带进方法和论文决策，不只写在 limitations 里。
+
+执行能力要单独验证：预期代码路径真的跑了，宣称的组件真的活跃，每个模型、baseline、优化器、攻击者或 relearner 都达到了比较所需的能力。用适合系统的行为检查收敛和参与度，不只看进程还活着。学习方法要查预期可训练参数、应该非零的更新、loss/gradient 行为、checkpoint 选择和规定训练预算下的收敛。比较数据暴露、优化和选择投入、推理预算，不只看 GPU 数和 epoch。合格的复现可能需要方法自己的原生 recipe，而不是所有方法共用一套超参；影响结论的差异要解释。不要欠训练一个强对手，不要拿它的 base checkpoint 代替它的方法，也不要在确认设计真的被学到并使用之前宣布它无效。一次能跑通的前向，不是这个证据。
+
+结果重建：从原始输出或充分统计量重算代表性的 headline 格子。记录分子、分母、单位、聚合顺序、加权、截断、归一化、缺失值处理和数值容差。把关键结果追过数据/split 身份、配置、代码版本、缓存、checkpoint、随机性、停止规则、结果文件、表和 figure。
+
+确认了完整性问题，就标出受影响的证据和依赖它的声明，写清哪些结论暂时不能用；正式作废和独立复核由 PI 决定，可以交给另一个 agent 或新上下文的 subagent，修复、重跑或重新设计也由 PI 安排。缺 artifact 让声明未验证；工具失败是一个执行事实。这两种结果本身都不关闭原语、论文机会、program 或领域。失效需要跨派生 artifact 传播时，沿反向依赖算下游，只失效没有独立有效路径的条目；细节按项目现有的 evidence-lineage 规则执行。
+
+完整性审查的停止条件是受影响证据和未解决问题写完。不要接管整个项目审查，不要重新设计方法，也不要顺手修复所有历史 artifact。
+
+## 记录和交接
+
+扩展比较之前先问：多出来的证据可能改变什么。明确委托的矩阵，做完本身就是目的；在它之外，保留一个决定性的匹配对手或对照就够了，别把文献碰撞检查做成一场复现工程。恢复工作时，先核对比较和产物的身份，再让依赖它的工作往下走。
+
+记录来源、版本或 commit、checkpoint、环境、本地改动，以及为什么没有用更强的实现。具体的缺陷或未解决的语义差异，要写清楚它挡住了哪些声明。证据健康度只说明这个比较能不能用，不决定方法路线或论文身份。
+
+需要协调时，写一份复现记录，内容覆盖：公认面（anchor、总体、split、指标、信息和训练处理）；方法地图和可比性（方法、角色、论文和主要来源、原生 benchmark/backbone、选定协议和适配、能力或偏离、run/result 身份）；计划中的比较表（有意义的格子、全量 split/覆盖、指标、成本、未跑占位、排除项）；主表含义（有来源的评估条件、允许的方法自由度、未解决的 provenance、原生或诊断偏离及其 artifact 实际能回答哪些比较）；归属和能力（最近对手、底座结果、预期和实际 regime）；完整性（指标重建、偏离、作废）；行为接触（失败、成功、分歧、反例和未解决的不确定性）。
+
+搜索时用当前宿主可用的 search 和 fetch 读一手来源。没有检索到来源的模型回答，不算已验证的文献。外部协作者只负责定位证据；承重事实由 PI 核对一手来源。任何外部调用都遵守当前宿主权限，不假定特定 MCP 已安装。需要外部协作者时，按 `research-pipeline` 的协作规则选入口；不需要时不要为了走流程去调外部模型。
+
+最后把验证过的观察和设计相关的不确定性交回 PI；行为怎么解释、下一步做什么，归 `method-development`。

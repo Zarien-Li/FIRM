@@ -27,8 +27,10 @@ cmp "${TEST_ROOT}/home-claude/.claude/CLAUDE-RESEARCH.md" \
 [[ -L "${ROOT_DIR}/TRAE-RESEARCH.md" ]]
 [[ "$(readlink "${ROOT_DIR}/TRAE-RESEARCH.md")" == "CLAUDE-RESEARCH.md" ]]
 for host in claude trae; do
-  cmp "${ROOT_DIR}/skills/research-pipeline/references/delegated-task.md" \
-    "${TEST_ROOT}/home-${host}/.${host}/skills/research-pipeline/references/delegated-task.md"
+  if find "${TEST_ROOT}/home-${host}/.${host}/skills" -type d -name references | grep -q .; then
+    echo "Installed skills still contain references directories." >&2
+    exit 1
+  fi
 done
 
 required=(

@@ -30,7 +30,7 @@ Verify at least:
 ```text
 /firm:research-pipeline
 /firm:method-development "Interpret demo/fixture/RESULT.md"
-/firm:research-review
+/firm:research-pipeline
 ```
 
 Also test project-local onboarding:

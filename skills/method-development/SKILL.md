@@ -1,89 +1,190 @@
 ---
 name: method-development
-description: Interpret empirical evidence, form a design-giving problem account, cultivate and repair one load-bearing method primitive, and plan decisive construction or expansion experiments. Use throughout method formation rather than spawning a new idea after every result.
+description: 解释开发结果，形成能指导设计的问题模型，培育或修复一个承重的方法原语，规划决定性的构建或扩展实验。用于已有研究问题和初步证据后的方法形成、竞争解释、实现修复、归因分析和形成性实验选择；不用于文献覆盖、baseline 复现、实验调度执行或单纯论文润色。
 ---
 
-# Method Development
+# 方法开发
 
-Develop one coherent scientific construction under the continuing ownership of
-`research-pipeline`. Analysis, invention, and experiment design are coupled activities;
-they are not separate approval stages.
+方法开发是在 `research-pipeline` 的持续所有权下，把一个科学构建养出来。分析、发明和实验设计是连在一起的活动，不是几个审批阶段。构建本身也是发现解释的方式：从一个有后果的问题和足够做一次有信息量尝试的证据开始，最终机制不必提前知道。要保持的是问题和积累下来的教训的连续性，不是对第一个公式的忠诚。判断一次优化，看它能教什么、能修什么，不看改动的变量叫 rank、schedule、threshold 还是 module。文献覆盖和 baseline 复现归 `research-foundation`，实验调度归 `experiment-operations`，项目状态归 `research-pipeline`；这里只负责方法解释、构建和实验选择。
 
-Construction is also a way to discover the explanation. Begin with a consequential
-question and enough evidence to make an informative attempt; the final mechanism need
-not be known in advance. Preserve continuity of the problem and accumulated lessons,
-not allegiance to the first formula. Judge optimization by what it can teach or repair,
-not by whether the changed variable is called a rank, schedule, threshold, or module.
+## 起点
 
-The target is a principled, economical method, not an ad hoc heuristic package. Keep
-diagnostic shortcuts distinct from the contribution. When choosing or revising a
-candidate, use the principle-and-simplification guidance in
-[method-primitive-synthesis.md](references/method-primitive-synthesis.md); elegance
-must survive implementation and comparison, not just the method's description.
+构建要落在一个有后果的机会上：公认任务里已知的 incumbent 妥协、复现出来的失败、更有信息量的学习信号，或者一个能改善质量-成本前沿的不同表述。用 `research-foundation` 建立的合格底座、已发表对手和创新推理；观察需要解释时，用下面的问题模型和结果分析规则。不要为了把一个合理的想法塞进某条发现路线，硬造一个 failure 名字，或者硬做完一套因果诊断。最近的对手还没解决时，可以探索，但新颖性保持临时。一个时髦的算子、公式、oracle、探针或私有的正向格子，本身不是设计机会。
 
-Improve the method within the intended main comparison, not by silently changing its
-evaluation conditions. A useful native or diagnostic result guides construction;
-`research-foundation/references/baseline.md` owns whether it can enter the main table.
+一个能用的 account 要说明：如果成功，这个改动在原任务上能买到什么。把切片级或 oracle 级的改进翻回完整总体和最强的可用对手：它多常能帮上忙，可能破坏哪些已经正确的行为，识别或恢复正确 case 要花多少成本。效率论证要估计改动的计算能去掉总成本的多少，并算上引入的 overhead。oracle 估计的是它声明假设下的机会，不是可达性能。小的平均效应如果落在一个有后果的失败上，或者沿着一条有意义的成本轴，仍然可能重要；没有固定的收益阈值。
 
-Start construction from a verified task, data and evaluation path. When it is a good
-fit, keep a strong published method runnable and reuse its implementation. For a
-learning problem, prefer fixing the training data with the recipe and model intact.
-If the data already carry the right signal but the recipe does not teach the behavior,
-change how the model learns. Change architecture locally only when the evidence points
-to a limitation of the existing representation, interface, or computation. This is an
-order of preference, not a sequence of required runs. Follow the evidence directly when
-it already locates the problem, including in inference rather than training.
+机制不必先定。构建和训练是了解 incumbent 为什么成功、哪里失败、该改哪段计算的最好方式时，就去做。如果一个有利结果仍然让重要 gap 原样保留、也教不了什么，就换干预，或者在同一 program 里找更大的价值来源。现有证据和粗略边界够用就用，不欠一次单独的可行性 campaign。
 
-Start with the foundation's comparable successes, failures, and disagreements, not
-with a module to justify. Identify what the model needs to learn or do differently
-while keeping the behavior that already works. Trace the actual inputs, updates or
-decisions, and any feedback into the next round of training data as far as needed
-to choose an intervention. Alternatives matter when they lead to different changes;
-read existing cases or traces first, and construct when that is the informative way
-to distinguish them.
+借鉴论文的推理时，要说明它为什么适用于这里：它的干预实际教什么、算什么，哪些条件让它成立，当前想法会改什么。相邻领域的类比是设计线索，不是机制能迁移的证据。一个提议操作的数学性质，也不证明训练后的模型学到了想要的行为。按未解决的问题选择构建、读源码、理论还是比较，不要复刻论文表面的顺序。学习期间保留最好的合格实现；一个更干净的解释或一个新方法名字，本身不足以丢掉它有用的行为。
 
-Make the explanation constrain the implementation: check what the proposed change
-actually alters and what it leaves intact. If it cannot express the claimed
-intervention, redesign it or treat it as a distinct diagnostic, not as an
-implementation of the original idea. Use `signal-analysis.md` to connect behavior
-to the change and `method-primitive-synthesis.md` to judge its net value on the
-original task. Verify what the model learned, not just that the code ran.
+## 观察和问题模型
 
-Keep implementation and log-heavy diagnosis in bounded host subagents when separable;
-the PI reads the evidence that changes the design. When the current explanation
-cannot account for an important counterexample and the next implementation would
-commit the project to that explanation, start an
-[independent design race](../research-pipeline/references/collaboration.md#independent-design-race).
-Let both collaborators investigate the original evidence before seeing the PI's
-interpretation or each other's proposal. Do not wait until the PI has already
-named a second explanation. Ask what each design would change on the original
-task and what observation would change the choice. For other open invention
-questions, see [co-invention guidance](references/method-primitive-synthesis.md#use-co-invention-at-a-real-invention-point).
+先读最小够用的一组原始预测、参考、trace、指标、日志和耐久 artifact。比较匹配的成功和失败、同一批例子上不同方法的表现，以及目标移动和 utility 成本。在说机制语言之前，先写清：确切的总体、处理、对照和结果；什么变了、哪里没变、不确定性或 run 的胜任度；有代表性的支持和不好看的 case；证据角色和 artifact 路径。
 
-Own improvement beyond v1: connect real experiments, model/code analysis, relevant
-primary literature, and published competitors' behavior to the next implemented change.
-Continue toward the commissioned performance target and a simple, supported submission
-within authorized resources. The synthesis reference owns target interpretation,
-comparison coverage, and simplification; neither a first positive result nor a first
-draft completes this responsibility.
+证据角色分三种。`primary` 是公认 benchmark、自然工作负载或独立证明的总体；`training` 是用来拟合或选择系统的证据；`diagnostic` 是用来调试或区分解释的切片、探针、生成 case、oracle、压力条件或 proxy。诊断证据可以重塑设计，但不能因为干净或数量多，就建立流行度、泛化性、实用价值或 benchmark 改进。泄漏、总体漂移、缓存状态、时间可得性、评估器含义或实现能力真的有疑问时，用 `research-foundation` 的实验完整性规则。无效或中断的 run 是执行事实，不是科学负结果；有后果的失效要按 lineage 传播。
 
-## Route The Work
+问题模型只建到干预分辨率，不要做成更大的 failure 地图。重建 incumbent 计算到足以解释重要行为、指导一个不同构建就够了：自然事件和公认结果为什么让问题有后果；信息怎么经过表示、状态或交互、更新或决策、执行和测得的 utility；监督、credit、检索、记忆、工具或外部计算在哪里进入；普通成功背后的有用默认假设，以及它在什么自然条件下变错；匹配的成功和失败最早在哪里出现有意义的差异；一个有效的干预必须改变什么，必须保留什么能力、信息或成本。
 
-- To read raw results, distinguish observations from explanations, compare problem
-  models, or extract construction lessons, read
-  [signal-analysis.md](references/signal-analysis.md).
-- To propose, implement, ablate, diagnose, repair, simplify, or expand a load-bearing
-  primitive, read
-  [method-primitive-synthesis.md](references/method-primitive-synthesis.md).
-- To choose an empirical-contact, explanatory, construction, expansion, or claim
-  campaign, including comparisons, seeds, ordering, and compute, read
-  [experiment-plan.md](references/experiment-plan.md).
+这个 account 可以是因果的、算法的、优化的、表示的或系统层的。把它发展到能解释成功、失败、分歧和不好看的 case，并且带上会推出不同构建的替代解释。它是一个演进中的研究产物，不是训练的前置条件。一个部分 account 可以支持一次有信息量的实现，结果会暴露缺的结构。一个只是给切片、分数或相关特征换名字的标签，不是问题模型。
 
-Read more than one reference when the live research episode genuinely couples those
-jobs. Preserve the full construction lineage and return the scientific synthesis to the
-single project's research tree; do not create parallel method identities or procedural gates.
-Use [research-tree.md](../research-pipeline/references/research-tree.md) to distinguish
-the enduring problem, current explanation/principle, and implementation branches.
-Update why the focus remains worth improving or why a parent question now needs a
-different answer. Neither one loss to SOTA nor a long sequence of local gains makes
-that decision automatically.
+读代码、看匹配 case、看 trace、读文献或做受控干预，只在它们能解决一个设计相关的环节时做。替代解释仍然分不开时，选能真正分开它们构建后果的证据，包括在小探针分不开时做一次真实训练实验。不要用更大的探针套件、更多分类学或一个过早的方法名字来补偿。
+
+失败先定位再改。行为失败驱动干预时，从一个真实的成功和一个合格系统的可比失败出发。先问任务里什么区分了它们，再沿着实际输入、训练信号和模型决策追这个差异，只追到它会改变设计为止。一个最早在 attention 或输出里可见的失败，不一定发源在那里。
+
+比如同一段 clip 的音视频可以被认成兼容，却没有把某个声音绑定到发出它的动作。如果训练样本奖励 clip 身份和奖励事件绑定一样多，改看到的样本就能教出区分，不用改模型。如果样本已经区分了事件，但 loss 对正确和错误的绑定给同样反馈，就改监督作用的位置。如果两种情况在输入接口就已经不可分，后面的 loss 也救不回这条路径缺的区分。在下最后这个结论前，查清线索是源头就没有、在接口丢了，还是只是探针没看到。现有 scorer 也可能把几种结果混在一起；这个测量问题要和模型诊断分开。
+
+用这个差异在真实干预之间选：同一个模型和 recipe 换更有信息量的数据，或者同一份数据和模型换监督，哪个是当前备选。现有证据能定就用现有证据，不要默认把所有对比都跑一遍。深度是解释为什么更小的改动会或不会有效，不是追更多层，也不是在构建前断言一个唯一根因。
+
+按解释的分辨率读提议的操作。如果问题是特定更新方向上的干扰，统一缩小更新可以测它的量级，但不能选择性地去掉那些方向；一个有 gate 的变体也不实现一个无 gate 的提议。每个答案要绑在产生它的操作上。探索仍然有用，但不能悄悄替换原提议，或者继承它的归因。
+
+## 竞争解释
+
+保留最小够用的一组替代解释，通常两三个，标准是它们的真假会改变下一个设计。每个记下支持证据、相反证据、一个独特的预测，以及还没识别的东西。只有积累的证据分开了这些预测，才更新这组解释。反驳 A 不证明 B，除非备选是穷尽的。
+
+分清观察到的 signature、一个有用的工作解释，和一个真正和替代解释分开的解释。说一个 account 被反驳之前，先说出什么观察违反了它的具体预测；否则就解释为什么它的优先级变了、还有什么没解决。训练误差低而验证误差高，可以指向泛化，但不证明优化已经足够；最早 best epoch 或 early stop 本身不建立欠拟合。这些是模糊 signature 的例子，不是固定的诊断分类。从当前最好的 account 选一个有信息量的构建，不要求先有完整的因果证明。
+
+一个探针可以解码出一个区分，但不说明模型用了它。一个 oracle 可以在答案已知之后选对分支，但不说明真实策略在那个时刻能用什么证据。在做一个 selector 或教学规则之前，把线索追到实际决策时刻、在预期预算下可得的信息。特权训练信号要和部署输入分开。这个环节缺了，就改证据获取或决策方式，不要假设一个更好的 gate 能找回 oracle 的增益。
+
+## 原语、实现和论文对象
+
+候选是一个公式、名字、草图、目标、oracle、smoke test 或预检查。实现只说明预期的计算在代码里存在、能跑；它不自动说明组件真的参与、比较公平或结论成立。把这几件事分开记成证据状态：
+
+| 状态 | 说明 |
+| --- | --- |
+| proposed | 有提议的计算或设计，还没有可执行版本 |
+| implemented | 代码里实现了预期计算，能跑通 |
+| engagement_verified | 预期组件真的激活、参与更新或推理 |
+| matched_compared | 在合格底座和有意义的匹配处理下比过 |
+| attribution_supported | 增益能归因到声称的原语，而不是补丁、数据或算力 |
+| paper_ready | 决定性已发表比较、utility、权衡和范围都够支撑目标结论 |
+
+这些是证据状态，不是审批门。一个在诊断任务上跑通的原型已经是 implemented，不需要等到正式比较才叫实现；反过来，代码能跑也不等于 engagement_verified 或 matched_compared。
+
+优势可以是主指标更好，也可以是质量、鲁棒性、覆盖、延迟、内存、算力、监督或采用成本上有意义的 Pareto 改进。一个方法名字、图、代码路径、pilot 或连贯的故事，都不是成熟度的替代品。
+
+对当前候选，用普通的科学语言写清：它压缩了哪些观察和相反 case；被替换的默认假设是什么；一句话的替换原则；承重的组件或交互，以及它独特的预测；最近的对手、最强的简单组合、非冗余的差异；在公认任务上可达的价值，以及要保留的能力或成本；最小的真实实现即使输了能教什么；低摩擦的采用路径和可能的迁移边界。
+
+## 最小侵入的改动
+
+默认保留验证过的 backbone、接口和 incumbent 的有用行为。学习行为的失败，按这个顺序选干预，前提是它们都合理：
+
+- 数据：用、改或加允许的训练数据，修覆盖缺失、误导样本或捷径；架构和学习规则不动。同一种数据加更多，如果仍在奖励同一个捷径，不是修复。默认不建新 benchmark，也不收集人工标签；这是项目的默认范围，不是方法开发本身的普遍禁令。用户明确授权时可以覆盖，但要在项目权威里写清楚。
+- 训练：有信息量的样本已经在了，但现有 recipe 不能把它变成想要的行为，就改目标、target、credit assignment、课程或优化；一个新的学习规则可以就是整个方法。
+- 局部架构：某个表示、接口或计算在操作约束下不能提供或使用任务需要的东西，就改那部分，保留其余部分和它已经支持的行为。一次失败的 run 或 recipe，不是架构无能的证据。
+
+这是设计偏好，不是审批门槛，也不要求先把前面的选项耗尽。用现有证据、读源码或一次有针对性的比较来证明更深的改动；不需要跑一个明知解决不了已知限制的数据或训练变体。问题在推理或执行，就直接改相关规则，不要硬塞一个训练干预。更大的架构改动需要一个具体理由，说明局部改动为什么解决不了委托的问题，而不是想要一个看起来更大的贡献。
+
+如果只改数据就解决了，就保留它。只陈述比较建立的东西：更多数据、不同监督或额外算力，本身不是新算法的证据。要声称是算法改动而不是这些输入带来了增益，就匹配暴露和预算。
+
+## 原则性简单
+
+不要把一把手挑的阈值、分数混合、数据集特例、路由规则或 fallback 模块，只因为涨分就当成提出的科学贡献。这些可以是诊断探针、对照或临时脚手架，标清楚。一个缩写、一个学出来的 gate 或一个优化目标，不会把任意组合变成原则。
+
+找一个紧凑的治理想法：它解释为什么这些必要的计算属于一起，改变了 incumbent 的哪个假设，并且能预测发明它时没用过的 case。把目标、更新、表示或交互连到这个想法和观察到的证据上。这个 account 可以通过构建经验性地发展；不要求定理、可微性、训练或免参数算法来证明合法性。一个有理由的近似或阈值可以是原则性的；一个长公式也可能藏着启发式 recipe。
+
+优雅是实现在解释上的经济性：必要组件共享一个存在理由，改进不需要不断加长的例外列表，另一个研究者可以采纳核心，不用复刻项目特有的 trick。在有意义的设计修订时，问什么可以删、换或合并，同时保留想要的行为和结论相关的优势。用现有归因证据或一次有针对性的简化比较，不欠一场强制的消融 campaign。一个更简单、保留重要收益的变体，通常应该成为主方法；额外的机械只为一个有证据的工作或一个诚实估值的权衡保留。
+
+用“删掉 80%”当思想实验，不是删除配额。去掉辅助脚手架，问还剩下什么强原则。建设性证据表明必要的组件不要删。如果所有增益都来自补丁，而声称的原语什么也没贡献，就二选一：回去重新设计，或者按证据把论文对象改成完整系统包。不得继续保留一个没有被支持的原语叙事。如果简单性牺牲了实质能力，报告并推理这个权衡；优雅或一个赢的分数，本身都不建立能承载论文的贡献。
+
+## 方法债和对手差距
+
+把实际的物料清单放在分数旁边：backbone 和可训练参数；外部 encoder、retriever、reranker、工具、teacher、router、记忆、存储的 target、fallback 和监督；训练和推理调用、token、延迟、内存、存储和预处理；模型、数据集或评估器特有的机械。
+
+每加一样，写清它针对哪个观察到的残余，它创造什么独特预测，以及删掉原语后增益还在不在。只救一个格子、重复一个对手，或者在原语缺席时仍能撑起结果的机械，是方法债。更大的系统可以是合法的系统贡献，但必须作为那个部署对象来命名和比较，不能包装成一个简单原语。
+
+维持到最强功能对手在预期价值和成本面上的确切差距。优先替换或简化债务，不要给每个 baseline 加一块补丁。
+
+把包的改进和治理原则的证据分开。同时改上下文、表示、归一化、目标和 recurrence 之后的增益，可以支持这个构建，但不在实验上隔离任何单一原因。归因重要时，用一个能改变当前设计决策的对比；否则在学习期间把解释保持为临时。一个标题、继承来的方法名或优雅叙事，不能把包的结果变成它偏好原则的证明。
+
+## 读方法结果
+
+共享一个原则的版本和消融，当成一条弧来读。在 engagement、胜任度、proxy、和回归的耦合、上下文，或者和决定性替代方案的冗余之间，找最早断掉的环节。保留跑了什么，提取有用的残余、失败的假设和设计后果。失败的变体加不出 family coverage；后继的继承和修复放在构建弧里看。一个已发表 comparator 赢了，先解释它的计算、边界和成本，再判断是否还存在非冗余的需求。
+
+对有后果的结果，在同样的开发例子上比较当前方法和一个健康的已发表对手，包括各自做对和做错的 case。需要时追实际输入、中间状态、目标/梯度或决策规则和输出，找到最早的设计相关分歧。把它连到对手的完整论文和实现，不要从名字猜解释。
+
+分清一个实现了的项、它对更新的有效贡献，和学到的行为变化。一个 teacher 可以在几乎所有相关选择上和学生一致；一个特殊 loss 项可以让选中的轨迹几乎不变；一个更低的 loss 可能只是目标更容易。去能分开这些 account 的证据里读：实际 target 和权重、接受和拒绝的样本、真实的更新贡献，或者匹配的前后行为。问普通训练在同一批例子上会怎么做。一个 trace 可以暴露退化的目标，但不证明下游有或没有收益。
+
+更新后的模型自己生成或选择下一批训练数据时，把反馈回路推一遍。比如 collector 要求带 tag 的输出，而 SFT 教的是不带 tag 的；下一个策略产生的合格样本变少；只在幸存者上归一化，会给这个缩小且有偏的集合一个完整更新，并偏向越来越长的 target。每一步都能通过执行检查，回路却在破坏学习。在它们影响设计时，比较变化中的总体、有效 loss 权重和模型行为。修好这个回路不是 benchmark 增益的证据。
+
+把诊断做成可执行：要改哪段计算，哪个行为应该动，什么相反结果会挑战这个 account，要保留什么有用行为。只有“表示不足”或“耦合太弱”这种标签不够。优先用现有轨迹、预测和 receipt。需要的区分拿不回来，就只在下一个有用 run 里加能改变设计的 instrument；构建前不要求固定探针集或证明。设计选择用 train/dev 证据；test-set failure 分析是探索性的，不能再当修订后结果的无污染确认。
+
+按证据的尺度做决定。普通结果：观察可不可信，它改不改变当前设计问题，依赖工作是不是变冗余，最小的下一步是什么，能不能分开当前解释。episode 边界上还要判断：自然前提和公认结果真的被触及了吗，继续构建、重新设计，还是回到大 program。
+
+只有 artifact 支撑的候选，或者一个独立重要的已确认现象，才能改变论文论证。失败的方法不能替项目选一个分析论文身份。
+
+## 朝委托目标改进
+
+拥有 v1 之后的弧。把实现和真实实验、深入的结果/模型分析、当前一手文献、健康对手的行为连起来，用这个理解做下一次修复、重设计或简化，再测。这些是耦合的责任，不是固定的调用顺序，也不要求每跑完一次就重搜文献。baseline campaign 在开发 split 上的自然成功和失败，可以拿来启发，不只看 leaderboard。需要缺失的专业能力时，按 pipeline 的协作规则找协作者；一个没实现的建议不是改进。
+
+用户给了明确的性能目标时，保留原话里的目标数值和覆盖单位，不要悄悄换成一个 pilot 赢、一个最好看的格子或只省成本的收益。`case`、`胜场`、`平局`、`缺失格子`、`统计显著` 这些词如果含义不清，先澄清，或者把假设写清楚；不要自行把 case 解释成 benchmark/backbone 格子，也不要自行把单条样本解释成聚合指标。看结果之前，先从商定的 benchmark/backbone/协议矩阵定义比较总体，并记录计划覆盖、胜场、平局、缺失或无效格子。缺失或无效格子是未解决的义务，不是有利的排除；平局或统计上没分开的优势不是明确胜场。重要的失败和成本要保留，不要藏在总比例后面。
+
+用开发结果优化，然后在完整商定评估上确认选中的实现，不用 test 分数选版本。只有覆盖了可比的当前已发表前沿，局部比较胜场才支持 SOTA 语言。对实际跑过的命名方法和条件陈述进展。赢内部 solver、短上下文参考、原生协议 comparator 或验证筛选，不算术地加进主表胜场。一个强的诊断 margin 可以支持下一次匹配实验，但不能保证在另一个协议下赢，也不能替代没测的对手差距。比较保持的规则要在构建演进中一直用，不要等到准备最终评估。没有明确改变委托时，不要把没达到的性能目标改名成 Pareto 成功。
+
+只要证据支持下一个有后果的改进，就在授权资源内继续。当前实现不够时，说出测出来的对手差距和有证据指向的下一步。对 PI 权限内的问题给出明确选择和理由，不只罗列菜单；涉及用户边界时，提供少量选项、推荐和各自的代价。一个准备好的有用实验真的需要更多资源时，通过持久 PI 申请。不要承诺迭代一定达到目标；没解决的目标要保持可见，不能声称完成，也不能用反复不变的尝试去追。贡献有支持之后，把它带到写作和投稿就绪，不要停在胜场比例。
+
+## 构建弧和修复
+
+把这条弧留在 pipeline 的研究树里：原始问题、当前治理解释/原则、它的实现。选一个有后果的后继时，读活跃路径和相关替代。解释什么证据支持继续优化、回到父问题或替换原则；不要用一次 leaderboard 失败压扁这三个层次，也不要让沉没的实现投入保护一个坏前提。把剩余机会和依赖原语的收益，跟最好的有支持替代方案比。没有固定的失败次数、margin 或分支分数来决定。把有后果的问题和积累的教训跨版本连起来。解释上一个实现教了什么、现在改什么、保留什么有用行为、这次尝试能揭示什么。治理原则可以在证据要求时被细化或替换；对第一个表述的忠诚不是研究连续性。一个真正不同的方法不继承前任的成熟度，但可以继承代码、有效证据和理解。不要让一串缩写藏住互不相连的尝试。
+
+改方法时保留一个可运行、带版本的比较点。一个有信息量的结果之后，比较预期的计算、实际变了什么、最强对手做到了什么。从差异选下一个改动。几个机制都能解释时，用有针对性的替换或能分开它们的联合对比；单变量改动有用，但不是强制。在积累一堆前任还没解释的变体之前，先回看当前的比较包。构建可以在不冻结整张投稿矩阵的情况下进行；预期价值清楚时，改一个正版本是合法的。
+
+原则被替换时，解释旧 account 为什么不再指导有用工作、什么证据促成了替换。保留最后一个合格实现作为参考。一个新方法名字不能重置同一个未解决的失败，也不能变成一连串寻找更友好 benchmark 的搜索。
+
+整条弧上，要建立真实实现、有信息量的组件替换或交互、在重要点上的配对 utility，最后是论文结论要求的决定性已发表比较。早期版本不必跑最终论文表；它们的比较要对所问的构建问题足够合格。组件互相补偿或交互时，用紧凑的因子设计或替换。smoke test 和激活检查建立管道；新的匹配证据才支持承载论文的必要性。这些比较通过实验计划和 `experiment-operations` 来规划和执行，不要把每个版本变成一次审查仪式。
+
+一个实现没达到目标时，用信号分析：保留跑了什么，找最早断掉的环节，继承已经激活的计算、有用的残余、失败的耦合和下一个能区分的预测。
+
+判断一个调整看它的目的和证据，不看表面形式。rank、loss 权重、训练时长或 schedule 可以测试容量、信号强度或优化能不能让预期计算发展出来。一个新模块如果只是在找一个好看的分数，同样没有信息量。选能解决疑似原因的有限比较，把开发选择和确认分开。
+
+一个合格的负 run 建立了那个实现的表现。在把结论推到原则上之前，问实现有没有充分表达它，比较有没有测到它的预测。修好验证过的缺陷，在匹配条件下评估修正后的实现。重复 seed 是给随机不确定性的，不是证据导向优化的替代，也不是找赢的手段。一个失败的实现不关闭原语、family、问题或领域。只要证据还能教出一个新的组件工作或交互，自然问题仍然有价值，就继续；另一个版本只会重复一个已回答的预测，或者只是精修一个私有格子时，回到大 program。没有固定的失败次数。
+
+## 共同发明
+
+只有多个可行设计会导向实质不同的实现、选错成本高、当前证据分不开它们、独立视角有机会改变选择时，才请独立视角；否则直接实现最小有信息量的版本。触发时，给协作者真实的矛盾、强对手、配对 case 或一条真实训练轨迹，以及方法必须保留什么；要一个会改变计算或学习信号、并做出不同预测的替代方案。PI 拿它和先前工作、证据一起权衡，实现一个值得的选择，测过之后才当成已建立。外部入口按 `research-pipeline` 的协作规则选，不在这个 skill 里写死模型或 CLI。
+
+## 只在原则预测的地方扩展
+
+一个对比任务或 regime 如果能把真原则和友好环境的 artifact 分开，可以在形成阶段就提供信息，不必等方法来成熟。更宽的结论要选公认任务、模型 family、模态或 regime，让工作 account 预测一个有意义的对比。意外结果可以修订原则。不要为了找一个有利格子去搜表面，没有忠实对比时也不要制造广度。诚实的范围仍然要服务原问题。
+
+## 实验计划
+
+委托了 baseline-first 的 foundation campaign 时，可以在方法发明前先选一整条领域比较。用 `research-foundation` 的有来源矩阵：保留选定的已发表方法、benchmark 协议、backbone family、适配和表格义务。把授权的非方法格子做完，不要因为候选方法还不存在就取消它们。读出来的原始行为可以用来找设计机会。不要预先规定一个新方法的消融，也不要因为未来的表里有一行方法就发明结果。
+
+把有意义的矩阵翻成语义格子和依赖，不是一张没检查的笛卡尔积。把每个主表格子的比较含义从现有 baseline 记录带进选定的配置，包括每个方法被允许的自由度。采用论文的原生脚本，不能悄悄替换这些条件。复用兼容的 checkpoint、特征、预测和打分，不要重复计工作；不兼容或推迟的格子要有解释，不能静默删掉。全量 split 政策和 canary 与正式比较的区别，按 `research-foundation` 的规则。
+
+成本估算用有代表性的实测路径，说明有效容量的假设和不确定性。选定的完整比较装不下时，说明科学缺口，建议改覆盖、放置或申请资源；不要悄悄采数据、弱化方法、省略难格子或换一个研究问题。用户明确改覆盖或 deadline，要写进它现有的权威 owner；普通执行选择归 `experiment-operations`。
+
+从活的问题规划。读 program origin、当前科学状态、最强和不好看的证据、已发表前沿、当前问题模型或构建弧、活跃工作、utility 风险和操作约束。写一个 campaign 级的问题，以及哪些实质不同的结果会改变哪些决定。
+
+证据按 episode 分：contact 建立公认任务上的合格行为，暴露自然成功、失败和分歧；explanation 在最早能推出不同设计的环节分开问题模型；construction 激活、去掉、替换或重组一个组件，同时保留命名的 utility；expansion 测试一个可信原语预测的对比；stabilization 或确认：目标论文需要的有限比较、可靠性、权衡和范围。这些标签描述问题，不是 gate。大算力之前，同时想原任务上最好的可能增益和一次失败能教什么。用原则性简单和方法债里的机会和成本推理，不要用最好看的诊断百分比。一个活的解释依赖这次 run 会覆盖或丢掉证据时，计划怎么在它还在的时候保留，比如 teacher 在变、且关心学生对路径的依赖时，在同一个 teacher 状态做一次内联匹配读数，可能比保存每个 checkpoint 更便宜、更有信息量。现有 trace 够用就用；不要默认加标准探针套件或单独 run。
+
+按决策价值选证据。一个 run 如果可能的结果会建立或挑战自然前提、分开推出不同设计的解释、揭示预期计算有没有参与、教出下一个实现需要哪个组件或交互、暴露挡住解释的底座/实现/评估器缺陷、改变决定性已发表比较或公认任务后果、解决大到能反转当前决策的不确定性，或者在正对象存在后测试原则预测的迁移，就优先。主表条件之外的诊断或原生 regime 实验，要写清它能教什么，以及回到结论相关的匹配比较的路线。这是现有计划里的设计决定，不是强制的第二次 run 或审批。优先学能改进方法在预期操作条件下的表现；不要等到一条大 campaign 或手稿已经围着它成形，才发现这个配置回答不了主表。
+
+面对多个候选实验，不要凭哪条原则听起来更对来选。候选多、难以取舍时，写一张紧凑的表：
+
+| 候选 run | 当前决策 | 不同结果分别导致什么行动 | 成本 | 依赖 | 选择/推迟理由 |
+| --- | --- | --- | --- | --- | --- |
+
+默认选一个明确的下一动作；几种结果都指向同一个动作，或者只增加覆盖、不改变当前决策的 run，推迟。多个 run 必须联合才能回答一个问题时，组成一个有界的 package，写清包内顺序和联合判据；不要拆成互不依赖的队列。只增加一个有利格子、又一个 caveat 或描述细节，却不改变弧的工作，推迟；一个可能的 reviewer 问题本身不是科学理由。
+
+解释性实验要在替代解释最早的有意义分歧处对比。优先匹配的成功和失败、受控替换、trace 对齐、代码路径干预和 incumbent 组件比较。剩下的 account 推出同一个首次构建时就停，不要为了完整去 instrument 整个模型。
+
+构建 campaign 跟一个有后果的设计问题走。解释下一次尝试怎么用之前的观察、还有什么不确定、可能的结果能教什么。一个更小侵入的解释还活着时，和能带来同样增益的更简单处理比。比如把新 loss 和加数据的效果分开，把局部架构改动和现有模型上更好的 recipe 分开。保持公认评估不动；在它们不是处理时，匹配暴露、监督和算力。把决定性对比和第一个有信息量的实现排在一起，不要等放大或写作之后。改动互相作用时用配对或紧凑因子比较；不要给每个干预水平加一个 run。把方法当成可扩展之前，先查 utility。
+
+支持和可行性条件描述一个冻结的 run 能测什么。处理形成失败时，记下这个实现事实，不要报告方法迁移。形成期间，证据导向的修复是合法的。只有确认论文结论时才冻结确切的处理。
+
+baseline 用到需要的分辨率。一个原型可以测管道、engagement 或一个组件的工作。承载论文结论的比较用 `research-foundation` 建立的健康公认面、角色合适的已发表方法，加上匹配归因和结论涉及的 utility 或成本。论文规模的确认之前，冻结有限的决定性比较集，以及成功是主指标优势还是有意义的 Pareto 增益。部分表赢、事后换指标或不匹配的底座，仍然是开发证据。
+
+委托了性能目标时，从委托目标和比较契约继承比较总体和成功含义。选下一次形成性 run，去解释或缩小到健康对手的实质差距，不要靠加友好格子提高胜场比例。把开发选择和冻结候选的完整确认分开。没跑的格子保持可见；只有科学或权威支持的理由才改覆盖，绝不因为分数差。
+
+seed 是给不确定性的，不是救援。形成期通常跑一个健康的配对开发 seed，读完。一个清楚、有意义的失败要求诊断或重设计。只有方差、非确定性或优化不稳定让符号真的没解决时才重复。一个连贯的正实现出现后，用足够的独立重复达到论文结论要求的可靠性。不要预启动相关性依赖第一个结果的重复。保留失败和没收敛的 run。验证过的实现或评估器修正值得一次干净的匹配重跑；它不抹掉原来的执行记录。
+
+把核心证据和可选规模分开。研究算力用来建立合格接触、分开解释、学组件工作。论文规模的方法确认算力，只在直接 artifact 支持一个可信候选、科学回报清楚之后用。委托的 foundation campaign 有自己的领域接触回报，不需要先有候选。方法投稿的证据要闭合每个论文关键环节：自然前提、合格实现、决定性比较、端到端 utility、承重归因、诚实权衡，以及目标结论要求的公认面证据。这条链够了之后，只扩大表格的大网格放到项目配置里指定的算力位置，或者留成可选；没有配置就按当前授权包络处理。这是放置规则，不是停在 pilot 的许可。
+
+授权工作是否发出，看它在可能结果下是否仍然有用。科学理由依赖一个还没读的结果的后继变体、额外 seed 或扩展，可以准备可复用资产，但不放进可运行队列。结果回来时，PI 决定哪些依赖工作还值得启动；一个已经准备好的命令不是承诺。
+
+可信原语存在后，选一个对比面，让模型 family、任务条件、数据几何、时间结构、规模或操作 regime 使原则预测一个有意义的不同结果。用最小的忠实比较，把可复用原语和友好环境的 trick 分开。负结果可以收窄或修复原则；它不证明应该连续搜数据集。
+
+## 记录
+
+普通的原始观察留在现有 notebook 或 run artifact 里。有后果的观察写进研究树节点，链接支持和相反 artifact，不要复制一份 trace。说明结果改变的是这个实现、治理原则还是父问题；一个层面的不确定性不能变成另一个层面的结论。树的 `last_change` 带上目标/结论移动和剩余的决定性比较。一个有用的解释可以不改结论。解释变了，就把后果带进活跃设计和依赖工作，不只写进摘要。比如撤回一个基于 oracle 的解释，也撤回它以后对架构改动的支持；它不使独立的 baseline 工作失效。从论文或协作者那里借一个新解释时，把相反证据一起带上。

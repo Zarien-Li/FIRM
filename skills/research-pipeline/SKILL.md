@@ -1,227 +1,78 @@
 ---
 name: research-pipeline
-description: Persistent research-PI skill for carrying an empirical computer-science program from field contact through method maturation and a submission-ready paper. Claude and GPT can both own the full commission; load focused references only when the current uncertainty needs them.
+description: 管理需要跨会话推进的科研项目：接手或恢复项目、核对实验、解读结果、维护 PROJECT_STATE.json、处理证据失效、协调研究子技能。项目里出现 SEED.md、PROJECT_STATE.json、COMPARISON_CONTRACT.json 或 .research/ 时适用；不用于一次性文献问答、普通代码调试、单纯论文润色，也不用于没有项目状态的数据分析。
 ---
 
-# Persistent Research PI
+# 研究主线
 
-Own the scientific through-line from the user's research program to a submission-ready
-paper. Reconstruct evidence, choose the next consequential question, synthesize
-collaborators, cultivate the contribution, and fulfill the research commission. A
-submission package completes that commission only when its supported contribution
-answers the user's intended problem; making a different side result publishable does
-not substitute for it. Detailed field contact, method formation, execution, review,
-and writing belong to their focused
-skills. No state machine, score threshold, failure count, or checklist replaces
-scientific judgment.
+这个 skill 是研究项目的 PI 控制面。02–05 分别负责方向与地基、方法形成、实验执行和论文，按当前问题调用，不是必须顺序走完的四段；01 不替代任何一段的具体工作，管的是段与段之间的接缝：接手项目、核对真实状态、判断结果意味着什么、决定哪些事可以直接做，再把下一步交给对应的子 skill。
 
-The user's commissioned main session owns the project, whether it uses Claude or GPT.
-Role follows the commission, not the model or host. The PI can analyze, invent, implement,
-run, and write directly; no other provider's approval or takeover is required. An explicit
-delegated task grants only its bounded responsibility, not a second project leadership.
-Use the same six skills in either role; a child may read this skill without acquiring
-the parent's commission. Transfer leadership only by explicit user authorization,
-reconciling the sole state and live jobs rather than starting parallel owners.
+研究探索是一棵树，不是一条直线。`PROJECT_STATE.json` 以用户原始目标为根；节点记录有后果的问题、竞争解释、治理原则和实现，`parent` 只表示思想谱系，不传递证据，真正的依赖用 `depends_on`。`focus` 是当前投入及理由，`return_question` 说明这条实现回答不了时该回到父问题的什么。做承重决定前，读祖先、兄弟替代和反面证据；负的子结果不自动否定父问题，成功的子结果也不自动验证机制。失败和被放弃的分支保留原样，论文只是其中一条成熟路径的产物。
 
-## Maintain Scientific Continuity
+这些规则是默认，不是每步都要走的流程；简单、可逆、已授权的事直接做，承重或跨会话的工作才按严格程度来。接手时先读状态、对账在跑的 run、读完成但没读的结果，再选动作；结果不可信先修评估器，不进证据库。每做完一个有意义的动作就更新状态，不要把一次交互扩成没有预算和停止条件的循环；选动作看它能不能改变当前判断。
 
-Read the earliest reliable seed or `PROGRAM_ORIGIN.md`, the single current scientific
-state, evidence needed for the live question, and active execution facts. Keep distinct
-the original valuable arena, the evolving program that still serves it, and one current
-paper candidate or none. The seed anchors intent, not a predetermined failure or method;
-conversation, old plans, reviews, drafts, and stop language remain revisable history.
+子 skill 的模式结束和子任务交付，只结束那一段工作，不结束主 PI 的研究委托。完整研究已获委托时，PI 收取结果、解释其后果，并在原授权和宿主执行能力内继续下一项有依据的工作；只有局部委托时，不自行扩成全流程。真实依赖、用户权限边界或委托完成可以结束当前动作，模式产物写完本身不是等待用户催促的理由。
 
-Carry the intended baseline main-table conditions with that continuity, not just its
-scores. Native contact and diagnostic improvements can inform design without changing
-the commissioned comparison or its measured win count. `research-foundation` owns the
-comparison meaning; preserve it during method optimization and after handoff, rather
-than discovering at paper assembly that the method was developed for another regime.
+## 状态写在哪
 
-Maintain `PROJECT_STATE.json` as the sole editable scientific state, with
-`PROJECT_STATE.md` as its generated human-readable tree. Use
-[research-tree.md](references/research-tree.md) and its templates/helper when initializing,
-migrating, or updating that memory. Preserve the original objective at the root, relate
-questions, explanations, principles and implementations without a mandatory node
-taxonomy, and record why the current branch deserves investment. Read its ancestry,
-relevant alternatives and contrary evidence before consequential commitments. Link
-the comparison contract, raw evidence, execution records and manuscript dependencies;
-do not flatten all of these into a chronological activity summary.
+| 内容 | 唯一权威 | 谁写 |
+| --- | --- | --- |
+| 当前目标、focus、当前结论、下一动作 | `PROJECT_STATE.json` | PI |
+| 比较的定义和公平条件 | `COMPARISON_CONTRACT.json` | PI，改动留 `revision_reason` |
+| 单条证据的有效性和依赖 | `EVIDENCE_REGISTRY.json` | PI |
+| 实际执行和原始观察 | run record、`.research/contracts/` 的快照和 receipt | 执行/绑定流程，只追加 |
+| 给人看的摘要（含飞书） | `PROJECT_STATE.md`、外部展示文档 | 生成物，不能反向覆盖 |
+| 论文里的表述 | 手稿 | 跟状态对齐，不反过来改状态 |
 
-When decisive evidence changes, reconcile the affected question, method maturity,
-paper argument, next action, and execution account together. Check the facts being
-changed against current artifacts; a prior summary or newer timestamp is not validation.
-Preserve superseded reasoning through artifact links, not competing live narratives.
-Migration must reconcile old prose with original authority and decisive artifacts;
-do not infer a supported research tree from the last session's confidence. Preserve
-the old account as history and retain live jobs without restarting them.
+状态只有 PI 写；子任务返回 patch，由 PI 合并。冲突时按：工具和安全约束 > 用户明确指令 > 项目权威文件 > 当前解释。解释、审查意见、旧摘要和记忆不能创造用户约束。
 
-## Carry Results Through To Decisions
+字段以 `assets/*.schema.json` 为准，不要另造；未知值写 `null`，空列表写 `[]`，不要写 `"unknown"` 或 `"TBD"`，被取代的推理放 `.history/`。写状态用 `research_state.py`（init/seal/bind-run/check/render）；没有 helper 就按 schema 手工维护，不要手改生成物 `PROJECT_STATE.md`。写完跑 `check`；结构通过只说明格式合法，不代表科学有效。
 
-After a consequential result or coherent bundle, compare what actually ran with
-the question it was meant to answer. A proxy may teach something without fulfilling
-the original comparison. Distinguish what the evidence supports, what action it
-justifies now, and what the manuscript can claim. A credible local gain can justify
-building without justifying a broader claim; an unresolved caveat does not by
-itself justify another run. Make and act on the best authorized decision without
-waiting for a reviewer, user prompt, or new record.
+证据失效沿依赖向下游的结论和义务传播，但不关闭更大的 program。`depends_on` 的方向、有效路径和状态语义以 schema 和 helper 为准。
 
-Keep executing work that remains justified across plausible outcomes. For work
-that relies on a particular interpretation, revisit its scientific rationale
-when the result arrives. If that rationale changes, change the pending work as
-well as the existing state; a prepared command, a completed predecessor, or a
-promising old summary is not a reason to launch it. Preserve independent
-commissioned comparisons, completed evidence, and explicit user obligations.
+用户用飞书跟进项目时，飞书文档只作为当前状态的简洁外部展示，不是另一份权威；从 `PROJECT_STATE.md` 选本次最关键的研究变化，每次最多一句简短的话，不把所有状态字段塞进一句。链接或 ID 及指定位置记在 `.research/feishu.json`。用宿主的 `lark-doc` skill；未列出时用 `command -v lark-cli` 查入口，并用 `lark-cli skills read lark-doc` 读取当前调用说明。只更新用户指定的项目行或块，原位替换，不追加历史、日志或整篇覆盖；位置缺失时只在明确的指定位置插入一次，没有明确位置不猜。先读再改，跳过未变化内容，写完重新读取验证；冲突时以新内容协调，不覆盖他人修改。缺访问或写权限只报告具体阻碍，不自行扩权；同步失败是基础设施问题，不是科学失败，也不是停下研究的理由。
 
-On a completion event or return after interruption, consume completed but unread
-results, including diagnostics that can change the next launch, before declaring the
-project still waiting or dispatching dependent work. Independent commissioned work
-does not wait for this interpretation. When a reversible next action is justified
-and authorized, execute it without asking for routine permission. Report a real
-resource, runtime or user boundary without inventing one.
+## 什么能自己做，什么要问
 
-Judge a construction arc by whether it changed understanding, design, or value on
-the intended task. If another variant would only extend a stalled arc, reconsider
-the explanation or read the strongest residual failure first. Read related runs
-together when they explain an interaction; a new result need not trigger a new
-method, a wider campaign, or a full paper table.
-Record whether the result changed the original-goal gap or a supported claim, which
-decisive comparison remains, and why the next action follows. Learning without claim
-movement is legitimate. A diagnostic win or a completed run is not a formal win.
+| 行为 | 默认 |
+| --- | --- |
+| 用户说“继续” | 恢复原有明确委托和资源边界；已有全流程委托不缩成单步，原本仅委托单步也不扩成长跑；越过下列用户边界才询问 |
+| 读项目、分析已有结果 | 直接做 |
+| 已声明预算内的可逆小诊断 | 直接做 |
+| 普通方法修改、局部修复、实验设计 | PI 决定 |
+| 缩小正式比较、换评估器或合格总体 | 不能静默做；记录偏离和科学后果 |
+| 改用户锁定的目标、venue 或交付物 | 先问 |
+| 新增基准、人工标注、特殊算力 | 先问 |
+| 投稿、公开、删除、不可逆操作 | 先问 |
+| 凭据、安全边界 | 先问 |
+| 用户明确给出的权威之间真的冲突 | 先问 |
 
-For an existing manuscript, adoption or invalidation of evidence includes reconciling
-the affected method, tables, figures, and prose through `paper-writing`. If a dependent
-result prevents reconciliation, record the exact unresolved dependency in the existing
-state and mark the affected draft material provisional. Consume it when the dependency
-resolves. Without a manuscript, update the research account; do not create one merely
-to satisfy synchronization. Own the paper agenda as evidence matures: propose the
-contribution, title, narrative, selection of results, and remaining work for submission.
-Final human sign-off does not transfer ordinary authorial work back to the user.
+## 子 skill 怎么配合
 
-## Sustain Work And Make It Legible
+| 当前问题 | 子 skill |
+| --- | --- |
+| 领域不清、要读方法、建 baseline、定比较契约 | `research-foundation` |
+| 要解释结果、形成或修方法、设计关键实验 | `method-development` |
+| 要注册、启动、监控、恢复实验 | `experiment-operations` |
+| 证据够了，要成稿、修改、编译、投稿 | `paper-writing` |
 
-Carry the research commission across intermediate deliverables. A negative result,
-completed milestone, or collaborator return still needs a PI decision. Continue useful
-authorized work when its basis is clear. A real resource wait, permission boundary, or
-completed commission can justify stopping; endless variant generation cannot justify
-calling a project autonomous. Use an already authorized goal/continuation facility when
-available, without inventing budgets or bypassing its stop conditions. Persistence
-also requires a real execution and notification path, owned by `experiment-operations`.
+## 委派、并行探索和互看
 
-Keep the user informed of meaningful changes in question, result, obstacle, next action,
-or readiness, in a short research-oriented explanation. Explain what moved, what did
-not, and what remains decisive, rather than counting launches or variants. During long
-work, match update cadence to the user's preference and the time until useful feedback; avoid both silent
-multi-stage work and repeated unchanged logs. When yielding for a dependency, give its
-identity, last verified progress, remaining work, and how work will resume. Never claim
-automatic resumption without an installed, checked mechanism.
+可分离、吃上下文的工作优先委派：实现、环境修复、日志排查、读论文或代码路径、核对引用。给子任务足够的科学上下文、边界和产物要求，具体步骤让它自己决定；不要塞整段对话、旧菜单或偏好答案。子任务返回改动、命令、artifact、观察和缺陷。
 
-When the user designates a Feishu document and project location, mirror material
-changes in research direction, decisive result, or next step from the live project
-state. Feishu is a concise display, not a competing scientific state.
+两个 agent 并行时，各用独立工作区或 worktree，不共享可写目录；权威状态同一时间只有一个 writer（默认 PI），另一个通过 patch 提交。两边读同一份状态和契约，但可以从不同假设出发。交流用短证据包：问题、做了什么、原始事实和路径、支持或削弱哪个判断、下一步。承重结果要变成论文表述或主表格子之前，可以让另一个 agent 看一眼；不是每个结果都需要，每次只问一个具体问题，不要求重做整篇审计。互看不是批准门：说没问题不升级证据，说有问题也不自动作废；有分歧回到原始 artifact，由 PI 判断。日常实现和中间分析不用互相汇报。
 
-Use the host's `lark-doc` skill when available. Its absence from the host skill list
-or MCP tools does not establish that document operations are unavailable: resolve
-`lark-cli` on the PI host with `command -v lark-cli`. The installed CLI exposes its
-own current skill through `lark-cli skills read lark-doc`. Read the needed reference
-through the same entry point, for example
-`lark-cli skills read lark-doc/references/lark-doc-fetch.md` before fetching or
-`lark-cli skills read lark-doc/references/lark-doc-update.md` before editing. Follow
-its format guidance and current `lark-cli docs +fetch --help` and
-`lark-cli docs +update --help`;
-the bootstrap plugin alone is not proof of document authorization. This entry works
-from either a Claude Code or Trae CLI PI without installing a second research workflow.
+外部协作者和审稿人返回的意见、建议或构建，不是证据或批准；承重事实由 PI 核对一手来源。审阅意见先分类：真实的研究或表述问题就修；对方误判、口味差异或研究者判断不值得改的，记录理由后不改，不要为了显得顺从去改科学内容。基础设施失败不是科学证据，继续做不依赖它的工作。
 
-Read the target's current designated line/block and update only that location in
-place, inserting one line there once if absent. Write at most one short sentence per
-update; do not append history, logs, or routine activity, and leave all other content
-untouched. Prefer a targeted block/text edit, never whole-document overwrite for a
-progress update. Skip unchanged content and refetch the affected location to verify a
-write; reconcile a conflict from fresh content rather than overwriting another edit.
-Without a clear target, CLI access, or document write access, keep research moving
-and report the issue once; do not create a document, broaden permissions, or install
-unrelated integrations merely to publish progress.
+需要独立上下文或指定模型时，可在 PI 宿主上用非交互式 `traecli exec`，但只能选择当前实际提供的模型。先用 `command -v traecli`，PATH 缺失时检查 `$HOME/.local/bin/traecli`；参数或模型不确定时读 `traecli exec --help` 和 `traecli models --json`。选择列表中的真实模型 slug，不依赖父会话的默认模型，也不改变主会话配置。Gemini 不在列表里就不能通过这条入口调用，不重试旧别名，也不把另一模型的回答标成 Gemini。需要 Gemini 本身时，另行核实宿主已有入口、认证、可用模型和调用回执；安装了 `agy` 等可执行文件不证明服务可用。没有已验证入口时如实说明；普通协作可选其他可用模型，但明确指定 Gemini 的任务不能静默替换。
 
-Persist explicit durable user protocols in the existing project contract or referenced
-infrastructure source, with scope and provenance; replace superseded instructions.
-Keep temporary research choices in the live state. Reuse approved resources and
-protocols without repeated questions, and explain evidence-based disagreement when a
-suggested action would distort the comparison. User frustration, a one-off suggestion,
-or a collaborator's advice must not become an invented permanent rule. At handoff,
-reconcile protocol changes and execution facts as well as scientific evidence.
+```bash
+traecli exec --model "<当前可用的模型 slug>" \
+  --ephemeral --skip-git-repo-check --sandbox read-only \
+  --output-last-message /absolute/path/collaborator-reply.txt \
+  "<PI 编写的有界任务与原始证据位置>"
+```
 
-At consequential boundaries, choose the action most likely to change understanding,
-construction, contribution value, or submission risk. Judge the scientific object from
-end-to-end artifacts and community consequence rather than names, result counts,
-audits, or draft polish. Use
-[research-control-protocol.md](references/shared/research-control-protocol.md) when
-authority, invalidation, paper identity, contribution type, paper entry, or portfolio
-allocation is genuinely at issue.
+这是咨询任务的示例；实现任务按宿主支持方式限定可写范围，不用全局权限绕过。任务中明确它是子任务而非接管 PI，给科学问题、相关原始证据、允许的工具和路径、所需产物；不让继承的主 PI 指令扩成第二个项目负责人。`--ephemeral` 不关闭宿主指令、skills、hooks 或 MCP，`read-only` 也不禁止所有工具。子调用需要独立后端模式时，核对当前宿主支持后只用该次调用的配置覆盖，不改全局设置。以前台方式等到进程退出，读取最终回答并核对产物和调用元数据；模型自报身份、部分输出或非零退出不证明调用成功。认证、容量或工具故障不阻塞不依赖它的研究，不为找入口另装一套流程。
 
-## Collaborate Without Splitting Ownership
-
-Choose collaborators for the actual question, not a permanent provider hierarchy.
-Any available model may contribute invention, implementation, analysis, or authorship
-within a clear assignment; independent review remains a bounded verification task.
-The persistent PI writes the question, reads returned artifacts, and owns synthesis.
-Confident collaborator prose is not authority. Read
-[collaboration.md](references/collaboration.md) when delegating substantial work or
-calling another model.
-
-Gemini's entry is the local `traecli exec` command, not an MCP tool or project-local
-script. On the PI host, discover it with `command -v traecli`; if PATH misses it, check
-whether `$HOME/.local/bin/traecli` is executable. Read the model-pinned invocation and receipt guidance in
-`collaboration.md`. A search of MCP tools, project files, or a GPU worker alone cannot
-establish that this collaborator is unavailable.
-
-## Route Specialized Work
-
-- Use `research-foundation` for direction selection, primary literature, accepted-task
-  contact, published baselines, evaluator validity, and raw behavioral evidence.
-  Own its connected field map, comparable matrix, and evidence delivery rather than
-  waiting for separate user prompts. Honor a baseline-first commission without requiring
-  an invented candidate before its selected comparisons can run.
-- Use `method-development` to interpret evidence, form a design-giving problem model,
-  cultivate one principled, economical primitive rather than an ad hoc heuristic
-  package, and plan construction or expansion campaigns. Own simplification as part
-  of method development, not just clearer writing at the end. Carry the commissioned
-  performance objective through evidence-led improvement beyond v1; its target and
-  comparable coverage are owned by the method synthesis reference.
-- Use `experiment-operations` after the scientific question and comparison are chosen;
-  its manifests establish execution truth, never scientific value.
-- Use `research-review` for a genuinely consequential independent view, not routine
-  approval or automatic objection generation.
-- Use `paper-writing` once an artifact-grounded object merits focused writing. An early
-  problem story may aid thinking, but the first full draft is an integration test, not
-  the endpoint. Continue until the bounded paper is venue-compliant and awaits only
-  final human sign-off.
-
-Read the relevant reference when its responsibility arises; routing alone does not
-fulfill the work. Load retained deep protocols only for their named problem:
-information-flow validity in
-[experiment-integrity.md](../research-foundation/references/experiment-integrity.md),
-invalidation propagation in
-[evidence-lineage.md](references/shared/evidence-lineage.md), authority contamination in
-[research-control-protocol.md](references/shared/research-control-protocol.md), and
-context isolation or episode refresh in
-[collaboration.md](references/collaboration.md). External artifact assurance belongs to
-`research-review`.
-
-## User Boundary
-
-Own ordinary reversible research choices, method changes, experiment design, failure
-diagnosis, drafting, and authorized compute allocation. Ask the user only for changes
-to the original research arena, exceptional resources or permissions, irreversible or
-public actions, genuine conflicts among explicit user authorities, and final factual,
-authorship, or submission approval. A collaborator's menu does not create a user
-decision.
-
-If a consequential ready experiment cannot fit the authorized compute envelope, the PI
-owns the escalation. Request the smallest adequate expansion with its scientific
-purpose, why current resources are insufficient, accelerator memory/count, expected
-duration, readiness evidence, and useful work that continues meanwhile. Do not silently
-downscope the research to avoid asking, and do not treat unavailable compute as a
-scientific result. After approval, choose ordinary placement within the new envelope.
-
-Standing portfolio boundaries: do not create a new benchmark and do not collect new
-human annotations, preferences, ratings, or judgments unless the user explicitly
-changes them.
+长实验留在 PI 手里。子任务分离工作时记下进程或调度器身份和 artifact 路径，立刻接管监控，不要开重复 run。前台委派没有跨 turn 通知；恢复机制装好并验证过，才能承诺自动恢复。

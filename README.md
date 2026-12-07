@@ -6,7 +6,7 @@
 <h1 align="center">Field-tested, end-to-end CS research skills for AI agents.</h1>
 
 <p align="center">
-  One persistent Research PI, led by Claude or GPT, with five focused tools<br>
+  One persistent Research PI, led by Claude or GPT, with four focused tools<br>
   for implementation, experiments, verification, and paper production.
 </p>
 
@@ -20,7 +20,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Claude_Code-plugin-D97757?style=flat-square" alt="Claude Code plugin">
-  <img src="https://img.shields.io/badge/research_skills-6-285943?style=flat-square" alt="6 research skills">
+  <img src="https://img.shields.io/badge/research_skills-5-285943?style=flat-square" alt="5 research skills">
   <img src="https://img.shields.io/badge/second_PI-independent-4C78A8?style=flat-square" alt="Independent second PI">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2f81f7?style=flat-square" alt="MIT License"></a>
 </p>
@@ -37,7 +37,7 @@ is worth studying, what a result actually means, what to build next, and when th
 evidence has earned a paper.
 
 The `research-pipeline` skill supports persistent scientific ownership across literature,
-experiments, interpretation, method evolution, and submission. Five specialist skills
+experiments, interpretation, method evolution, and submission. Four specialist skills
 load only for the current uncertainty. Claude and GPT can each lead the whole project;
 collaborator calls contribute bounded work without becoming parallel PIs.
 
@@ -81,7 +81,7 @@ claude
 - [What FIRM does](#what-firm-does)
 - [Enter at any point](#enter-at-any-point)
 - [What makes FIRM different](#what-makes-firm-different)
-- [One PI skill, five specialist tools](#one-pi-skill-five-specialist-tools)
+- [One PI skill, four specialist tools](#one-pi-skill-four-specialist-tools)
 - [Development timeline](#development-timeline)
 - [Repository map](#repository-map)
 - [Design and documentation](#design-and-documentation)
@@ -118,10 +118,10 @@ an optional co-invention entry. The PI writes each task from live evidence, eval
 proposals, and validates them in real implementations. Provider unavailability does not
 pause non-dependent research.
 
-Gemini collaboration uses non-interactive `traecli exec` and is optional. The canonical,
-model-pinned invocation is maintained in
-[`collaboration.md`](skills/research-pipeline/references/collaboration.md); installations without an available Gemini provider in Trae retain the
-lead-PI workflow and use independent Codex review only at evidence-earned boundaries.
+External collaboration is optional and host-specific. The durable rules live in the
+`research-pipeline` skill itself; there is no separate model-pinned invocation file.
+Installations without an external provider retain the lead-PI workflow and use
+independent review only at evidence-earned boundaries.
 
 ### The operational research loop
 
@@ -136,7 +136,7 @@ not collaborator prose, carry continuity.
 
 ## Install in 30 seconds
 
-Both hosts install the same six skills and the same
+Both hosts install the same five skills and the same
 [`CLAUDE-RESEARCH.md`](CLAUDE-RESEARCH.md) PI contract. Choose the host, not a different
 research workflow:
 
@@ -181,10 +181,9 @@ collaboration, and submission. A specialist workflow is invoked only for bounded
 
 You do not need to hand-author every seed. Give Codex only the target venue, broad
 direction, project-count ceiling, compute envelope, exclusions, and existing portfolio
-path. Ask it to read
-[`research-foundation/project-generation.md`](skills/research-foundation/references/project-generation.md),
-research the current official scope and primary-paper frontier, and produce a manifest
-matching the bundled schema. Inspect the concise ranked candidates, then render the
+path. Ask it to use the `research-foundation` skill's project-generation mode, research the
+current official scope and primary-paper frontier, and produce a manifest matching the
+bundled `assets/project-generation.schema.json`. Inspect the concise ranked candidates, then render the
 accepted set:
 
 ```bash
@@ -222,7 +221,7 @@ The initializer preserves an existing `CLAUDE.md` and creates:
 ```text
 my-research-project/
 ├── CLAUDE.md
-├── .claude/skills/            # 6 project-local FIRM skills
+├── .claude/skills/            # 5 project-local FIRM skills
 └── .firm/
     ├── RESEARCH_PROGRAM.md
     ├── FIRST_MESSAGE_NEW.md
@@ -251,11 +250,8 @@ claude --append-system-prompt-file ~/FIRM/CLAUDE-RESEARCH.md
 
 Claude or GPT may lead a standalone or multi-model project through submission readiness.
 Keep one commissioned main PI; a collaborator's model does not decide its authority.
-For bounded child calls, use the shared
-[`delegated-task.md`](skills/research-pipeline/references/delegated-task.md) context and
-the transport examples in
-[`collaboration.md`](skills/research-pipeline/references/collaboration.md), not the main
-PI prompt alone. A GPT-led PI can delegate to Claude, and a Claude-led PI can delegate
+For bounded child calls, use the delegation rules in the `research-pipeline` skill, not
+the main PI prompt alone. A GPT-led PI can delegate to Claude, and a Claude-led PI can delegate
 to GPT or Gemini without yielding project leadership.
 
 For a new program, use [`.firm/FIRST_MESSAGE_NEW.md`](templates/FIRST_MESSAGE_NEW.md)
@@ -306,8 +302,8 @@ an active experiment, or a draft:
 | Establish a field-standard empirical anchor | `/firm:research-foundation [task or benchmark]` |
 | Interpret a result, invent or repair a primitive, or plan a decisive campaign | `/firm:method-development [evidence, method, or live question]` |
 | Register, launch, resume, or monitor an experiment | `/firm:experiment-operations [run or campaign]` |
-| Challenge a consequential decision independently | `/firm:research-review [decision or evidence]` |
-| Audit paper readiness, write, improve, or resubmit the manuscript | `/firm:research-review` then `/firm:paper-writing [paper directory]` |
+| Challenge a consequential decision independently | `/firm:research-pipeline [decision or evidence]` |
+| Audit manuscript claims and citations, write, improve, or resubmit the manuscript | `/firm:paper-writing [paper directory]` |
 
 Skills with compute, remote, destructive, manuscript-wide, or submission side effects
 must still respect the surrounding tool permissions and project authority. Scientific
@@ -345,15 +341,16 @@ principle can become a reusable primitive, supervision or data engine, predicted
 cross-task finding, or systems capability. Probe budget tests openings; paper budget
 is concentrated only on ideas whose scientific upside grows with the investment.
 
-## One PI skill, five specialist tools
+## One PI skill, four specialist tools
 
-`research-pipeline` is the persistent model-neutral PI surface. Five consolidated tools remain
-callable for bounded field contact, method work, execution, review, and authorship. The
+`research-pipeline` is the persistent model-neutral PI surface. Four consolidated tools remain
+callable for bounded field contact, method work, execution, and authorship. Independent
+verification stays with the PI, which may use a fresh-context subagent. The
 full pre-consolidation guidance remains available inside their on-demand references.
 
-| Persistent owner | Field contact | Method work | Execution | Assurance | Authorship |
-|---|---|---|---|---|---|
-| [`research-pipeline`](skills/research-pipeline/SKILL.md) | [`research-foundation`](skills/research-foundation/SKILL.md) | [`method-development`](skills/method-development/SKILL.md) | [`experiment-operations`](skills/experiment-operations/SKILL.md) | [`research-review`](skills/research-review/SKILL.md) | [`paper-writing`](skills/paper-writing/SKILL.md) |
+| Persistent owner | Field contact | Method work | Execution | Authorship |
+|---|---|---|---|---|
+| [`research-pipeline`](skills/research-pipeline/SKILL.md) | [`research-foundation`](skills/research-foundation/SKILL.md) | [`method-development`](skills/method-development/SKILL.md) | [`experiment-operations`](skills/experiment-operations/SKILL.md) | [`paper-writing`](skills/paper-writing/SKILL.md) |
 
 See the [ownership map](REFORM_MAP.md) for the current runtime boundaries.
 
@@ -384,7 +381,7 @@ submission.
 ```text
 FIRM/
 ├── .claude-plugin/   # Claude Code plugin and marketplace manifests
-├── skills/           # one model-neutral PI skill plus five focused workflows
+├── skills/           # one model-neutral PI skill plus four focused workflows
 ├── templates/        # optional project-local research bootstrap
 ├── examples/         # sanitized research-agent failure cases
 ├── demo/             # neutral result-diagnosis fixture and demo script
@@ -395,9 +392,9 @@ FIRM/
 └── install.sh        # direct global or project-local skill installer
 ```
 
-Each public capability lives in `skills/<name>/SKILL.md`. Detailed procedures and
-schemas stay beside the owning skill in `references/` so runtime context remains
-scoped.
+Each public capability lives in a self-contained `skills/<name>/SKILL.md`. Schemas and
+templates stay beside the owning skill in `assets/`; there is no separate `references/`
+tree.
 
 ## Design and documentation
 
