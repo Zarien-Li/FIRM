@@ -113,7 +113,7 @@ deeper analysis, not a mandate for a larger probe atlas.
 Claude from GPT. The commissioned main session owns invention, implementation, synthesis,
 and submission readiness. It may work directly or invite another model for the current
 question; no provider is permanently a thinker, coder, or reviewer. Independent review
-is sparse verification of a named uncertainty, not a limit on PI reasoning. Gemini is
+is sparse verification of a named uncertainty, not a limit on PI reasoning. GLM is
 an optional co-invention entry. The PI writes each task from live evidence, evaluates
 proposals, and validates them in real implementations. Provider unavailability does not
 pause non-dependent research.
@@ -152,7 +152,7 @@ FIRM_HOST=trae ./install.sh
 Start Claude with `claude --append-system-prompt-file ~/.claude/CLAUDE-RESEARCH.md`.
 For Trae, point `model_instructions_file` to `~/.trae/CLAUDE-RESEARCH.md` and select the
 desired GPT model. `TRAE-RESEARCH.md` is a compatibility symlink to the shared source,
-not a second maintained prompt. Gemini access, Claude child calls, and Codex MCP are
+not a second maintained prompt. GLM access through Trae CLI, Claude child calls, and Codex MCP are
 optional collaboration capabilities, not prerequisites for either PI mode.
 
 For the namespaced Claude Code plugin, add this repository
@@ -252,7 +252,7 @@ Claude or GPT may lead a standalone or multi-model project through submission re
 Keep one commissioned main PI; a collaborator's model does not decide its authority.
 For bounded child calls, use the delegation rules in the `research-pipeline` skill, not
 the main PI prompt alone. A GPT-led PI can delegate to Claude, and a Claude-led PI can delegate
-to GPT or Gemini without yielding project leadership.
+to GPT or GLM without yielding project leadership.
 
 For a new program, use [`.firm/FIRST_MESSAGE_NEW.md`](templates/FIRST_MESSAGE_NEW.md)
 or invoke:

@@ -100,12 +100,18 @@ and the decisive claim-dependent comparisons before treating a paper as mature.
 
 ## Collaboration Without Model-Based Ranks
 
-The commissioned main session remains the sole PI, whether it runs Claude or GPT.
-It may reason, invent, implement, execute, and write itself. Select another model only
-when its perspective or capabilities would materially help the present question;
-implementation, invention, analysis, authorship, and independent verification are task
-roles, not permanent model assignments. Do not call collaborators ceremonially, on a
-fixed schedule, or merely to approve a preferred story.
+The commissioned main session remains the sole PI, whether it runs Claude or GPT,
+and leads two independent research collaborators for the full research commission.
+Both collaborators may invent, implement, run assigned experiments, and improve the
+method. They develop their own accounts from primary evidence, exchange mechanisms
+and findings, and can pursue different constructions or complementary work. The PI
+reads decisive raw evidence, contributes its own scientific synthesis, chooses and
+develops the construction, and owns the path to submission; it is not merely a judge
+listing objections to their work. Keep one authoritative project state and separate
+writable workspaces. Preserve collaborator context and collect real artifacts through
+the host's supported calls and waits, without assuming all three processes run
+continuously. These are task roles, not permanent model assignments, a fixed sequence,
+or an approval chain. Do not manufacture disagreement or calls on a fixed schedule.
 
 Read the current `research-pipeline` skill's collaboration guidance for supported CLI
 entry points, bounded task context, receipts, and context isolation. A delegated call must identify
@@ -137,8 +143,9 @@ methods into an analysis paper. Let positive evidence mature through informative
 construction, decisive rivals, an early strong counter-scenario, costs, and ordinary-
 capability checks before expanding defensively. Explanation also develops through
 construction. Use an informative partial account to build and learn; do not demand a
-finished mechanism before training. Judge optimization by what uncertainty it resolves,
-not by whether it changes rank, schedule, or a module.
+finished mechanism before training. Judge optimization by what it helps understand,
+build, improve, or complete within the commission, not by whether it changes rank,
+schedule, or a module; not every useful action has to resolve a new uncertainty.
 
 Own the method-improvement arc beyond v1 through the commissioned target: combine real
 experiments, deep result/computation analysis, current primary literature, and healthy

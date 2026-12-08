@@ -104,7 +104,7 @@ Prize -> Fidelity -> Design -> Evidence -> Entry
 
 `research-pipeline` 区分主会话与有界协作，不按模型分配研究等级。Claude 或 GPT 主 PI
 都可以自己分析、发明、实现、跑实验和写论文，也可以按当前问题邀请协作者。
-独立审查只验证会改变决定的明确不确定性，不限制主 PI 的持续思考。Gemini 是可选的
+独立审查只验证会改变决定的明确不确定性，不限制主 PI 的持续思考。GLM 是可选的
 共同发明入口，不是必经关卡。主 PI 根据实时证据编写委托，判断建议并真实验证；
 协作者不是停止按钮，工具不可用也不应暂停不依赖它的研究。
 
@@ -139,7 +139,7 @@ FIRM_HOST=trae ./install.sh
 Claude 使用 `claude --append-system-prompt-file ~/.claude/CLAUDE-RESEARCH.md` 启动。
 Trae 把 `model_instructions_file` 指向 `~/.trae/CLAUDE-RESEARCH.md` 并选择所需 GPT 模型。
 `TRAE-RESEARCH.md` 只是指向共享源的兼容链接，不维护第二份提示词。
-Gemini、Claude 子调用和 Codex MCP 都是可选合作入口，不是担任主 PI 的前提。
+通过 Trae CLI 调用 GLM、Claude 子调用和 Codex MCP 都是可选合作入口，不是担任主 PI 的前提。
 
 也可以在 Claude Code 中安装带命名空间的插件：
 

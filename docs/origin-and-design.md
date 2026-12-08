@@ -84,7 +84,7 @@ designs, not exhaustive causal identification of the entire model.
 
 `research-pipeline` keeps one commissioned PI for invention, implementation, synthesis,
 continuity, and submission readiness. Claude and GPT can each own that full role; any
-available collaborator may contribute a bounded task. Gemini remains an optional
+available collaborator may contribute a bounded task. GLM is an optional
 co-invention entry, and independent review sparingly resolves a named uncertainty.
 External-model prose never becomes project authority; artifacts cross task boundaries.
 

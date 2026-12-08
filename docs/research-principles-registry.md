@@ -90,7 +90,7 @@ to its canonical skill owner; runtime skills should not restate this registry.
 | ID | Durable principle | Canonical owner |
 |---|---|---|
 | P38 | Prefer consequential default assumptions and simple reusable replacement principles; discovery slices are entry points, not intellectual endpoints. | `research-pipeline` |
-| P39 | After an artifact-grounded positive realization, especially one still behind a decisive rival on the intended value surface, Gemini may propose one evidence-conditioned improvement; the PI selects, implements, and runs a matched experiment before any maturity update. | `research-pipeline` |
+| P39 | After an artifact-grounded positive realization, especially one still behind a decisive rival on the intended value surface, GLM may propose one evidence-conditioned improvement; the PI selects, implements, and runs a matched experiment before any maturity update. | `research-pipeline` |
 | P40 | Allocate probe and paper budgets by evidence maturity and upside; do not distribute claim-scale compute evenly or use it to defend low-leverage private cells. | `method-development` |
 | P41 | One governing contribution identity may earn a connected stack of phenomenon, primitive, realization, general finding, and reusable machinery; never force a quota. | `paper-writing` |
 
